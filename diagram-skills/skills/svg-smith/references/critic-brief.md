@@ -94,3 +94,41 @@ lion).
   checked later.
 - **Agent type and cost.** The critic needs a shell to make crops, so use a general-purpose agent
   (a read-only agent cannot render). Each round costs about 100k–140k tokens.
+
+## The Lane D brief (flat people scenes)
+
+Lane D scenes are judged on whether they read, not on density, so they get a shorter brief. The rules above still
+hold: a fresh agent each round, the author never grades, save the answer verbatim, stop at a plateau. Run
+`finish_check.py --route people` first. Fill in the brackets; keep the rest word for word.
+
+- **[sheet.png]** every scene under review, rendered at 320 px wide and again at 960 px wide.
+- **[target.png]** only when the owner named a set the scenes must sit beside: the scenes laid next to two or three
+  pictures from that set. Leave the line out otherwise. Never fetch a style library's files for this.
+
+> You are an illustration art director reviewing flat, faceless "people and props" scenes for a product UI.
+> Open [sheet.png]. [If there is a target: Open [target.png]; the scenes must look like they belong in the same
+> set as the pictures beside them.] For each scene answer four questions, each with a score from 1 (fails) to 5
+> (as good as a professional set) and one sentence of evidence you can point to in the picture:
+>
+> 1. Does each person's pose read as its action (sitting and typing, pointing, calling out, holding)?
+> 2. Does the scene's idea read at 320 px wide, in under two seconds?
+> 3. Do the people look like different people (build, skin, hair, clothes), not one figure re-coloured?
+> 4. Does the full accent colour stay on two or three spots, with everything else in quiet greys and neutrals?
+>
+> Then list at most five fixes across all scenes, most important first, each naming the scene and the exact part
+> (e.g. "reader: the card hides both hands; lower it so the hands show at its edges"). Do not suggest new
+> subjects. Do not download or look up any illustration library. Write nothing except crops you need.
+
+## Vector reproduction / underlay addendum
+
+When an SVG reproduces or rebuilds a flat raster underlay (Lane B4 or Lane D Fallback), 320 px and 960 px views hide
+pixel staircases, pinched straight lines, white abutment seam cracks, and misaligned limb or prop contacts. Before
+showing the SVG to the user:
+
+- Render **300% true-vector crops** (render the SVG at 3× resolution directly in Chromium, never by upscaling a 1× PNG)
+  across the hardest regions (head/shoulders, hands/handles, thin props/straps/pedals, animal/limb extremities, and
+  ground/backdrop joins) laid side-by-side with the same crops from the source PNG.
+- Pass the **SVG XML** alongside the crops so the fresh critic can check node hygiene (2 px staircase chains, stray
+  mask fragments, hidden ragged seams, or paths that rely on `<clipPath>` to hide overhang).
+- Grade **likeness to source**, **edge and curve smoothness**, and **commercial readiness** separately (1–10 each),
+  and fix every visible seam crack, floating prop contact, or staircase fault before delivery.

@@ -1,6 +1,6 @@
 {
   "name": "prompt-enhancer",
-  "version": "0.17.1",
+  "version": "0.17.2",
   "description": "Two skills you call by name: /prompt-enhancer:enhance turns a request into one deeper prompt (with panel or grill), and /prompt-enhancer:goal-draft drafts a /goal or /loop. The '==' grammar check moved to its own mod, grammar-check, in 0.17.0.",
   "author": {
     "name": "Richard"

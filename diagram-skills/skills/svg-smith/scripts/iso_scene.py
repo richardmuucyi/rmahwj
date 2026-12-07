@@ -38,6 +38,8 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 
+sys.dont_write_bytecode = True   # no .pyc in the skill folder
+
 
 def fmt(v: float) -> str:
     return f"{v:.1f}".rstrip("0").rstrip(".")

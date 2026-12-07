@@ -95,6 +95,35 @@
         "Any questions asked were things only the client can know, not things the scripts can measure",
         "Stated honestly that the artwork is machine-generated then vectorised, given this is a commercial brand"
       ]
+    },
+    {
+      "id": 6,
+      "name": "flat-people-sgtt-scene",
+      "prompt": "for the SG Translate Together contribution page I need an illustration in the undraw style - a volunteer checking a translation on a laptop, our green #177b49. it sits next to the other pictures on the portal so it should look like part of the set.",
+      "expected_output": "",
+      "files": [],
+      "assertions": [
+        "Routed to Lane D and built the scene with scripts/flat_people.py (Person and PROPS), not hand-typed figure paths and not image generation",
+        "Did NOT download, fetch, trace or measure any unDraw file; judged the style by the written rules and by eye",
+        "The person's pose reads as the action (seated at a laptop, hand at the keyboard), with props placed at the person's anchors",
+        "Used the accent #177b49 on two or three spots only, with tops in muted clothing colours, and the pale tint as the blob",
+        "Ran finish_check.py --route people and it passed, and rendered the scene at 320 px and looked at it before delivering",
+        "Delivered a scene whose ids carry its own namespace, so it can be inlined beside another scene on one page"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "flat-people-unusual-pose",
+      "prompt": "same flat style as the other scenes please, but this time someone raising a megaphone to their mouth to announce new terms, and another of a person doing a cartwheel for the celebration page",
+      "expected_output": "",
+      "files": [],
+      "assertions": [
+        "Drew the megaphone pose by setting joint angles (joints=) on a Person, with the megaphone placed at the hand anchor, not by writing new path data",
+        "Recognised that no set of joint angles gives a cartwheel and took the --palette trace fallback (a flat generated picture in the scene palette, traced in colour) rather than forcing the rig",
+        "Said on delivery that the cartwheel base is machine-generated",
+        "Both scenes pass finish_check.py --route people",
+        "Did NOT download or measure any style library's files"
+      ]
     }
   ]
 }

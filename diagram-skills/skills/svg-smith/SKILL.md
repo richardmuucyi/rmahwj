@@ -1,6 +1,6 @@
 ---
 name: svg-smith
-description: Create, reproduce, fix or verify any SVG — brand logos, product marks, icons, emblems, badges, simple illustrations, and dense richly detailed illustrated scenes (isometric islands, towns, machines) designed and reviewed through craft lenses. Use whenever someone wants an SVG or vector made, a logo recreated/vectorised/recoloured/resized, an icon or badge designed, or an existing SVG cleaned up, split, shrunk or debugged — including symptom-phrased problems like a logo file that is absurdly large, artwork that breaks or blurs at small sizes, or two SVGs on one page corrupting each other's colours. Fires even when nobody says "SVG". NOT when a raster image is itself the deliverable (raster image generation), though for figurative marks this skill takes a flat generated image and vectorises it. NOT for editing or upscaling photos, NOT for diagrams generated from structure or data (d2-diagram / mermaid-visual-review), NOT for multi-page HTML documents or walkthroughs.
+description: Create, reproduce, fix or verify any SVG — brand logos, product marks, icons, emblems, badges, simple illustrations, flat people-and-props scenes in the unDraw register (faceless figures, a soft blob, one accent colour) drawn from a posable kit, and dense richly detailed illustrated scenes (isometric islands, towns, machines) designed and reviewed through craft lenses. Use whenever someone wants an SVG or vector made, a logo recreated/vectorised/recoloured/resized, an icon or badge designed, or an existing SVG cleaned up, split, shrunk or debugged — including symptom-phrased problems like a logo file that is absurdly large, artwork that breaks or blurs at small sizes, or two SVGs on one page corrupting each other's colours. Fires even when nobody says "SVG". NOT when a raster image is itself the deliverable (raster image generation), though for figurative marks this skill takes a flat generated image and vectorises it. NOT for editing or upscaling photos, NOT for diagrams generated from structure or data (d2-diagram / mermaid-visual-review), NOT for multi-page HTML documents or walkthroughs.
 ---
 
 # SVG Smith
@@ -31,10 +31,11 @@ Everything below is machinery for obeying these two.
 |---|---|---|
 | "make me the X logo", "vectorise this brand mark", "recreate the Y icon" | **A — Reproduce** | Finding the real artwork; fidelity is measurable |
 | "design an icon for my app", "a badge for this project" - geometric or iconographic | **B — Author by hand** | Design intent; fidelity is a judgement call |
-| "an SVG of a fox reading", a face, a figure, an animal, a mascot - anything **figurative** | **B4 — Generate, then vectorise** | Go there FIRST; do not open with hand-drawing |
+| "an SVG of a fox reading", a face, a figure, an animal, a mascot - anything **figurative** (flat people in a scene: Lane D) | **B4 — Generate, then vectorise** | Go there FIRST; do not open with hand-drawing |
 | "clean up / recolour / resize / split this SVG I have" | **A, minus the hunt** | You already hold the reference — probe, transform, verify |
 | "vectorise this image / make this PNG into an SVG" | **A, with the image as the target** | Identify what the image *is*, then fetch it — see below |
 | "a dense, richly detailed scene", "an isometric town / island / machine", "make it as rich as that illustration" | **C — Dense scene** | Density built on purpose, reviewed lens by lens against a reference |
+| "an unDraw-style illustration", "flat people with a laptop / chart / megaphone", a person doing something in a product-UI scene | **D — Flat people scenes** | The posable kit draws the people; never hand-type a figure, never fetch the style library's files |
 
 If a request mixes them ("our logo but as a flat mono icon"), fetch first, then author from
 the real geometry. Never author the part you could have fetched.
@@ -326,6 +327,32 @@ craft lenses).** The steps in one line each:
 
 ---
 
+## Lane D — flat people scenes
+
+Faceless people with large props on a soft blob, one accent colour (the unDraw register). The people come from a
+posable kit, so a new idea or pose costs a few parameters, not hand-typed figure paths.
+
+**When a request names a style library (unDraw or others), judge by the written rules and by eye; never download or measure its files.**
+Their licences forbid that kind of processing, and drawing in a style needs none of it.
+
+- **D1. Name the idea and its prop**: one action for the person, one large prop that carries the idea.
+- **D2. Compose in words**: who faces what, which prop is big, where the two or three accent spots go.
+- **D3. Build with `scripts/flat_people.py`**: draw each `Person` first, then place props at its anchors (hands,
+  seat). A pose the presets lack is `joints={...}` (a `spine` lean, a `neck` tilt); turn bodies with
+  `view="three_quarter"`; for a page banner fill the frame and let the bottom edge crop the figures. For complex
+  organic poses, animals or vehicles no angles can give, see the fallback routes in `references/flat-people.md`:
+  `svg_vectorise.py --palette` handles simple organic silhouettes only (auto-tracing hits a hard ceiling on straight
+  machinery, concentric circles and two-tone folds); for commercial smoothness on mixed geometric + organic scenes,
+  use the generated flat PNG as a measured underlay with native geometric primitives + smooth low-node Bezier fits.
+- **D4. Gate and look**: `python scripts/finish_check.py scene.svg --route people` must pass, then render at 320 and
+  960 px and look. If the owner named a set to match, show the scenes beside two or three of its pictures.
+- **D5. Critic**: the Lane D brief in `references/critic-brief.md`, a fresh agent, at most two rounds.
+
+The style rules, the rig, a worked example and the fallback: `references/flat-people.md`. Four worked scenes:
+`python scripts/flat_people.py --demo <dir>` (source in `examples/flat_people_demo.py`).
+
+---
+
 ## The harness
 
 Headless Chromium via Playwright, because `getBBox()` resolves transforms, clips and text
@@ -342,8 +369,9 @@ relative to this skill's folder.
 | `scripts/svg_optimize.py` | Strip needless coordinate precision, and refuse to write the file if the render changed. |
 | `scripts/svg_trace.py` | Raster to vector, with fidelity measured against the source. |
 | `scripts/svg_quality.py` | Is this mark as visually structured as the marks I am aiming at? |
-| `scripts/svg_vectorise.py` | Generated flat raster to delivered vector in one gated command. |
-| `scripts/finish_check.py` | Lane C gate: fails a scene on student-work tells (airbrush overlays, see-through grey shadows, hairline share, blur, clip paths that draw nothing). `--route flat\|lines\|painting`. No browser. |
+| `scripts/svg_vectorise.py` | Generated flat raster to delivered vector in one gated command. `--detect-palette` inspects flat colours; `--palette "#src=#brand,..."` traces in colour and remaps to brand hexes (Lane D Hybrid route). |
+| `scripts/finish_check.py` | Lane C gate: fails a scene on student-work tells (airbrush overlays, see-through grey shadows, hairline share, blur, clip paths that draw nothing). `--route flat\|lines\|painting` (no browser), or `--route people` for Lane D: flat fills, one accent hue, accent share, namespaced ids (renders once to measure the accent). |
+| `scripts/flat_people.py` | Lane D toolkit: `Palette`, `Scene`, `place_traced`, the posable `Person` and the `PROPS`; `--pose-sheet` and `--demo` write the pose sheet and four worked scenes. |
 | `scripts/scene_compare.py` | Lane C: `sheet` lays out reference \| before \| now at one height; `crops` saves zoom crops by fraction boxes (run twice with the same boxes for before/now); `measure` prints strip scores (Lens 2), subject frame fill from group ids (Lens 3) and whether the animation runs (Lens 9). |
 | `examples/tea_village.py` | Lane C worked example at the designer finish: run with `--out` outside the skill; read its docstring before building a scene. |
 | `scripts/iso_scene.py` | A toolkit (not a command) for Lane C: isometric projection, culled faces in crisp plane tones (flat finish, the default), cast shadows, columnar rock undersides, rounded machinery, depth sorting. `--demo out.svg` builds a sample scene and checks it is well-formed. |
@@ -375,6 +403,22 @@ Then say plainly, a line or two each:
 
 Clean up scratch renders and probe output. Leave the working tree as you found it.
 
+## Enforced rules
+
+| Rule | Enforced by |
+|---|---|
+| Never ship a pixel-staircased auto-trace (`>4` consecutive micro-step segments `< 0.45%` of viewBox, measured in each path's own transform space) | `scripts/finish_check.py --route people` (`staircase <= 4`, per-element transform scale) + `scripts/svg_vectorise.py` (`--upscale 1` default + staircase exit 4) + `tests/test_people_gate.py::test_nested_scale_does_not_leak_to_top_level_paths` |
+| Never emit unprefixed IDs into a Lane D `Scene` | `scripts/_fp_core.py::Scene.add()` (raises `ValueError` naming `scene.uid()`) + `scripts/finish_check.py --route people` (`unprefixed=0`) + `tests/test_fp_core.py::test_scene_add_rejects_unprefixed_ids` |
+| Never silently drop typos in `Person(colours=...)` or reject `z=` on `Person.draw()` | `scripts/_fp_person.py` (`COLOUR_KEYS` validation with `'headwear' -> 'hijab'` hint; `Person.draw(..., z=0)`) + `tests/test_fp_core.py::test_person_draw_z_order_and_colour_key_validation` |
+| Never waive `finish_check` exit code 1 for dual-brand / fixed-mascot scenes | `scripts/finish_check.py --route people --brand-hues 2` (default remains strictly `<= 1`) + `tests/test_people_gate.py::test_brand_hues_flag_allows_dual_brand_mascot_only_when_explicit` |
+| Never let a faint flat tint silently collapse into white during `--palette` tracing | `scripts/svg_vectorise.py` (refuses any `--palette` colour matching `< 0.05%` of pixels and directs to `--detect-palette`) |
+| Never hue-drift skin shadows out of the `10-45°` skin band | `scripts/_fp_core.py` (`flat_shade()` scales RGB luminance without hue shift by default) + `tests/test_fp_core.py::test_flat_shade_preserves_skin_hue_band` |
+| Never leave `.pyc` / `__pycache__` inside the skill folder | `sys.dont_write_bytecode = True` in every script + `PYTHONDONTWRITEBYTECODE=1` in `tests/conftest.py` + `tests/test_docs.py::test_no_pycache_in_skill` |
+| Edit the canonical skill folder, never a gitignored local mod mirror | `tests/test_docs.py::test_canonical_and_local_mod_copy_in_sync` |
+| No gradients, filters, images, text, outlines, or opacity in Lane D scenes | `scripts/finish_check.py --route people` + `tests/test_people_gate.py` |
+| No hand-copied style-library files; every public script documented | `tests/test_docs.py` (`test_style_library_rule`, `test_every_public_script_in_harness_table`) |
+| Inspect 300% true-vector crops for abutting seams, geometric straightness, and pedal/prop contact (judgement call) | `scripts/svg_verify.py --zoom-sheet` + blind critic (`references/critic-brief.md`) |
+
 ## Traps
 
 `references/svg-traps.md` — specific technical failures worth reading before editing anyone
@@ -397,6 +441,9 @@ answers (fresh agent each round, check its crops, stop at a plateau).
 one-machine integration, rounded machinery, painted light, surface detail, hidden faces, life, the
 designer finish), the
 16-scene reference set with its measured density band, and the review pass.
+
+`references/flat-people.md` — Lane D: the flat people style in words, from idea to scene, the rig and its joint
+angles, the review, and the multi-colour trace fallback.
 
 `references/reconstruction.md` — the narrow case where the hunt genuinely comes up empty and a
 vendor ships a mark only as raster. Read it before tracing anything with gradients: whole-image

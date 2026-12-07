@@ -8,6 +8,8 @@ from __future__ import annotations
 import base64, json, re, sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True   # no .pyc in the skill folder
+
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:

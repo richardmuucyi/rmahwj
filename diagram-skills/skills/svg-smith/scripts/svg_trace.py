@@ -51,6 +51,12 @@ def main():
                     help="colour precision for colour tracing; lower = fewer, flatter regions")
     ap.add_argument("--smooth", type=int, default=60,
                     help="corner threshold in degrees; higher = smoother, fewer corners")
+    ap.add_argument("--length-threshold", type=float, default=4.0,
+                    help="vtracer segment length threshold (higher = smoother, fewer cubic segments)")
+    ap.add_argument("--splice-threshold", type=int, default=45,
+                    help="vtracer spline splice angle threshold in degrees")
+    ap.add_argument("--path-precision", type=int, default=2,
+                    help="decimal places emitted by vtracer (0 is exact half-px on 2x supersampled art)")
     ap.add_argument("--speckle", type=int, default=2,
                     help="discard blobs smaller than this many pixels. Raise it ONLY to kill scan "
                          "noise, and look at the result: this filter cannot tell noise from small "
@@ -103,7 +109,9 @@ def main():
         filter_speckle=args.speckle,
         color_precision=args.colors,
         corner_threshold=args.smooth,
-        path_precision=2,
+        length_threshold=args.length_threshold,
+        splice_threshold=args.splice_threshold,
+        path_precision=args.path_precision,
     )
 
     text = Path(args.out).read_text(encoding="utf-8")

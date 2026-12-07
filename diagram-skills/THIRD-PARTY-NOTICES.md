@@ -25,6 +25,10 @@ The `zinc-light` theme in `skills/mermaid-visual-review/themes/` takes its colou
 [lukilabs/beautiful-mermaid](https://github.com/lukilabs/beautiful-mermaid) (MIT licence). `zinc-dark`
 is derived from it.
 
+## Flat people scenes (svg-smith Lane D)
+
+`skills/svg-smith/scripts/flat_people.py` draws original parametric scenes in the flat editorial people-and-props style popularised by unDraw. The style rules are written in the skill's own words and all geometry is generated parametrically in Python; no unDraw file or path is included in this plugin, its tests, fixtures or evals.
+
 ## Tools installed at run time
 
 These are not bundled. You install them, and each keeps its own licence: d2 (MPL-2.0),

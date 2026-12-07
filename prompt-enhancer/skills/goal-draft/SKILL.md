@@ -34,6 +34,7 @@ Help me turn my request above into a /loop command. Do not start the work.
    - what to do for each likely result, and "if nothing changed, say so in one line";
    - when to stop, as something the check shows;
    - "never push, delete or send" unless my request asked for it;
+   - when the steps outgrow 600 characters, put them in a rules file the line names, and give that file three things: each pass ends with one progress line, the count the stop check uses; after a usage-limit stop, the first act is a wake-up at the reset time plus 5 minutes, which resumes the stopped agents; only blocking review findings send work back, minor ones wait for one final batch;
    - no user-only skill (disable-model-invocation: true): a loop pass gets it as plain text. If a step needs one, do not rebuild its steps: say in one line that I must type it myself, and leave that step out.
 4. Reply with one line saying what the loop does, then everything after "/loop " alone in a fenced code block tagged loop.
 
