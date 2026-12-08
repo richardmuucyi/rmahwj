@@ -127,6 +127,13 @@ an illegible blob — worse than not shipping it. Options, in order: find the ve
 vector; use `<text>` with a font stack and say clearly in a comment that it must be converted
 to outlines for portability; or omit it and say why. Do not guess at the strokes.
 
+Where `<text>` is not allowed (Lane D scenes), outline the label from an installed font. fontTools draws glyphs one
+by one without shaping, so a script whose marks or ligatures depend on shaping (Tamil, Devanagari, Arabic) comes out
+wrong: shape the string with HarfBuzz first, or place each mark by hand and check every label against a Chromium
+render of the same string side by side. At label sizes the outlines trip `finish_check.py`'s staircase on their
+own; the `staircase by group` line shows whether the labels are the only cause. A system font is not licensed for
+every use: check before the picture goes public, or outline from an open font such as Noto.
+
 ## viewBox is not the artwork box
 
 Artwork can sit anywhere inside the viewBox, or extend past it and rely on clipping. Placement,

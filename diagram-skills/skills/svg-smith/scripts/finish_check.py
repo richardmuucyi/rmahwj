@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """finish_check.py - flag the signs that make a dense scene read as student work (Lane C, Lens 10).
 
-    python finish_check.py scene.svg [more.svg ...] [--route flat|lines|painting|people] [--json]
+    python finish_check.py scene.svg [more.svg ...] [--route flat|lines|painting|people] [--graded DIR] [--json]
 
 It reads the SVG text only (no browser) and counts five things a tester's critics named on a real
 scene. Each is a rule from references/dense-scenes.md Lens 10. The rules hold for the FLAT route
@@ -49,6 +49,16 @@ register is flat by definition:
                two scenes share a page.
   staircase    longest consecutive run of micro-step path segments (< 0.45% of viewBox max dim). Catches
                auto-traced pixel-staircase curves (measured: 0-2 on native/kit scenes, 7-76 on vtracer output).
+               On a fail the run is also given per top-level group id, so where it comes from is measured,
+               not guessed (a banner's 17 was put down to its small label glyphs alone; per group the labels
+               gave 17 and the traced crab, scaled to 0.44, also failed with 7).
+
+GRADED (`--graded DIR`, any route): a figure redrawn from a reference (a mascot, a character, a traced logo) is
+only done when a fresh agent has graded it part by part against that reference. DIR is the folder
+scripts/ref_pairs.py made. The file fails as `ungraded` unless DIR/evidence.json was made from this exact file
+(sha256 of the redraw or the scene) and DIR holds a grade-N.md, the grader's reply saved verbatim, written after
+the evidence, with an "Overall: PASS|PART|FAIL" line. Overall FAIL fails as `grade-fail`. A change after grading
+(even a "small" lid tweak) makes the evidence stale: run ref_pairs.py and a fresh grader again.
 
 Limits come from files measured when this was written (the table in Lens 10): on the flat route
 the student scene fails, and the designer pass and a flat contest reference (the 1.3 isometric
@@ -178,7 +188,7 @@ def _transform_scale(tr: str | None) -> tuple[float, float]:
     return (sx, sy)
 
 
-def _staircase_run(svg_text: str) -> int:
+def _staircase_run(svg_text: str, by_group: bool = False):
     """Longest consecutive run of micro-step path segments (< 0.45% of viewBox max dim).
 
     Tracks each <path>'s own accumulated ancestor transform scale (never leaking a nested group's
@@ -197,8 +207,9 @@ def _staircase_run(svg_text: str) -> int:
         vb_max = max(nums[2], nums[3], 1.0)
     thresh = vb_max * 0.0045
     max_run = 0
+    groups: dict[str, int] = {}
 
-    def walk(el, sx: float, sy: float):
+    def walk(el, sx: float, sy: float, key: str):
         nonlocal max_run
         tag = el.tag.replace(SVG, "")
         if tag in ("defs", "clipPath", "mask"):
@@ -215,13 +226,39 @@ def _staircase_run(svg_text: str) -> int:
                         run += 1
                         if run > max_run:
                             max_run = run
+                        if run > groups.get(key, 0):
+                            groups[key] = run
                     else:
                         run = 0
         for child in el:
-            walk(child, csx, csy)
+            walk(child, csx, csy, key if el is not root else (child.get("id") or child.tag.replace(SVG, "")))
 
-    walk(root, 1.0, 1.0)
-    return max_run
+    walk(root, 1.0, 1.0, "(root)")
+    return groups if by_group else max_run
+
+
+def grade_state(svg_path: Path, graded_dir: Path) -> str | None:
+    """None when a current grade covers svg_path; otherwise the fail name and what to do, for --graded."""
+    import hashlib
+    ev = graded_dir / "evidence.json"
+    if not ev.is_file():
+        return f"ungraded: no {ev}; run scripts/ref_pairs.py REFERENCE.png REDRAW.svg --out {graded_dir}"
+    evidence = json.loads(ev.read_text(encoding="utf-8"))
+    sha = hashlib.sha256(svg_path.read_bytes()).hexdigest()
+    if sha not in (evidence.get("redraw_sha256"), evidence.get("scene_sha256")):
+        return (f"ungraded: {svg_path.name} changed after {ev} was made; run scripts/ref_pairs.py again and give "
+                f"the new folder to a fresh grader")
+    grades = [g for g in sorted(graded_dir.glob("grade-*.md")) if g.stat().st_mtime >= ev.stat().st_mtime]
+    verdicts = []
+    for g in grades:
+        m = re.search(r"Overall\W{0,6}(PASS|PART|FAIL)", g.read_text(encoding="utf-8"), re.I)
+        if m:
+            verdicts.append((g, m.group(1).upper()))
+    if not verdicts:
+        return (f"ungraded: no grade-N.md newer than {ev.name} with an 'Overall: PASS|PART|FAIL' line; give "
+                f"{graded_dir / 'brief.md'} to a fresh agent and save its reply verbatim as grade-N.md")
+    g, v = verdicts[-1]
+    return f"grade-fail: {g.name} says Overall FAIL" if v == "FAIL" else None
 
 
 def check_people(path: Path, brand_hues: int = 1) -> dict:
@@ -295,6 +332,9 @@ def check_people(path: Path, brand_hues: int = 1) -> dict:
            "opacity": round(opac / max(drawn, 1), 3),
            "unprefixed": unprefixed,
            "staircase": _staircase_run(text)}
+    if res["staircase"] > LIMITS_PEOPLE["staircase"]:
+        res["staircase_by_group"] = {k: v for k, v in sorted(_staircase_run(text, by_group=True).items(),
+                                                             key=lambda kv: -kv[1]) if v > 0}
     limits = dict(LIMITS_PEOPLE)
     limits["accent_hues"] = brand_hues
     fails = []
@@ -400,11 +440,21 @@ def main():
     if "--brand-hues" in argv:
         brand_hues = int(argv[argv.index("--brand-hues") + 1])
         argv = [a for i, a in enumerate(argv) if a != "--brand-hues" and (i == 0 or argv[i - 1] != "--brand-hues")]
+    graded = None
+    if "--graded" in argv:
+        graded = Path(argv[argv.index("--graded") + 1])
+        argv = [a for i, a in enumerate(argv) if a != "--graded" and (i == 0 or argv[i - 1] != "--graded")]
     args = [a for a in argv if not a.startswith("--")]
     if not args:
         print(__doc__)
         return 2
     rows = [check(Path(a), route, brand_hues=brand_hues) for a in args]
+    if graded is not None:
+        for a, r in zip(args, rows):
+            why = grade_state(Path(a), graded)
+            r["graded"] = why or "current"
+            if why:
+                r["fails"].append(why.split(":")[0])
     if "--json" in sys.argv:
         print(json.dumps(rows, indent=2))
     elif route == "people":
@@ -421,6 +471,9 @@ def main():
                 print("  hint: staircase (>4 consecutive micro-segments) means bitmap auto-tracing baked pixel steps "
                       "into paths; rebuild geometric parts natively and fit low-node smooth Beziers "
                       "(references/flat-people.md Route 1).")
+                print("  staircase by group: " + ", ".join(f"{k} {v}" for k, v in r.get("staircase_by_group", {}).items()))
+            if r.get("graded", "current") != "current":
+                print("  " + r["graded"])
     else:
         cols = ["drawn", "airbrush", "alpha-shadow", "hairline", "blur", "dashes", "isolated", "clip-g"]
         print(f"route: {route}" + ("" if route == "flat" else " (checks airbrush and clip-g only)"))
@@ -429,6 +482,8 @@ def main():
         for r in rows:
             print(f"{r['file'][:40]:40s}" + "".join(f"{r[c]:>13}" for c in cols)
                   + ("  PASS" if not r["fails"] else "  FAIL: " + ", ".join(r["fails"])))
+            if r.get("graded", "current") != "current":
+                print("  " + r["graded"])
     return 1 if any(r["fails"] for r in rows) else 0
 
 

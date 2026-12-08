@@ -132,3 +132,46 @@ showing the SVG to the user:
   mask fragments, hidden ragged seams, or paths that rely on `<clipPath>` to hide overhang).
 - Grade **likeness to source**, **edge and curve smoothness**, and **commercial readiness** separately (1–10 each),
   and fix every visible seam crack, floating prop contact, or staircase fault before delivery.
+
+## The likeness grade brief (a figure redrawn from a reference)
+
+For any figure redrawn from a reference: a mascot, a character, a traced logo, in any lane. The overview critics
+above judge whether a scene reads; they do not compare a figure part by part with its reference, and one passed a
+crab whose claws were badly drawn. This grade is separate, and it gates delivery: `scripts/ref_pairs.py` builds the
+crops and fills this brief in as `brief.md`; give that file word for word to a fresh general-purpose agent (one
+that has seen no earlier round); save its reply verbatim as `grade-N.md` in the same folder; then
+`finish_check.py <file> --graded <folder>` must pass. Never grade the figure yourself, and never ship a file
+changed after its grade: the gate checks the hash. `ref_pairs.py --departures` writes the deliberate
+departures from the reference (a recolour, flattened gradients) into the brief, so they are not marked as faults;
+pass `none` when there are none.
+
+Rounds: from round 3 on, if two graders in a row give the same overall grade and their fix lists contradict each
+other on the same part (one says "too wide", the next "too thin"), stop: deliver with the latest list and say so.
+A worked run went FAIL, PART, PART, PART, PART, PART, and the last three were "close to PASS".
+
+<!-- likeness-brief:start -->
+You are a strict, independent art grader. Your job is to find what is wrong, not to approve. Judge only from the
+images; do not read or run any code except to make extra zoomed crops if you need them (put them in a new folder
+next to the one below).
+
+Folder: [DIR]
+
+Files: [FILES]. In every pair-*.png the reference is on the LEFT and the redraw on the RIGHT, same crop, 2x.
+Each pair-*.png has rulers along the top and the left, in reference pixels; both halves use the same numbers.
+Give every position as (x, y) in reference pixels read from those rulers, and say which half, e.g. "redraw,
+about (540, 372)"; never as a pixel position in the PNG file.
+Scene: [SCENE].
+
+Everything should match the reference: overall shape, every limb, hand, claw and foot (count, shape, joints,
+tips), the face (eyes, lids, mouth), and every prop. Zoom into the hands, claws and feet especially, part by part,
+against the reference; a past round missed badly drawn claws.
+
+Report:
+1. A grade for each part: PASS / PART / FAIL, with one line of evidence each, covering every part above plus
+   edges and shapes (ragged edges, slivers, stray islands of colour, seams) and, if there is a scene, whether the
+   figure and the scene's idea read at 960 and at 320 px.
+2. An overall grade, on its own line, in exactly this form: Overall: PASS, Overall: PART or Overall: FAIL.
+3. A ranked list of concrete fixes, worst first, each saying where (which file, and the ruler position) and
+   what is wrong compared with the reference.
+Keep it under 500 words.
+<!-- likeness-brief:end -->

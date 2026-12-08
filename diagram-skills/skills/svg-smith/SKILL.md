@@ -307,6 +307,8 @@ It refuses a broken file (three gates: flatness, blob count, worst tile). For th
 exactly two, no gradients, no shading, no texture, no drop shadow, hard edges**. Tell the client what they are getting: looser
 geometry, files of tens of KB, and a machine-generated base, which is a provenance question for a brand.
 The gates and the measured case: `references/generate-then-vectorise.md`.
+A redraw of an existing figure (the owner's mascot, not a new one) is graded against it before delivery: Lane D's D6
+(`scripts/ref_pairs.py`, a fresh grader, `finish_check.py --graded`).
 
 ---
 
@@ -345,8 +347,20 @@ Their licences forbid that kind of processing, and drawing in a style needs none
   machinery, concentric circles and two-tone folds); for commercial smoothness on mixed geometric + organic scenes,
   use the generated flat PNG as a measured underlay with native geometric primitives + smooth low-node Bezier fits.
 - **D4. Gate and look**: `python scripts/finish_check.py scene.svg --route people` must pass, then render at 320 and
-  960 px and look. If the owner named a set to match, show the scenes beside two or three of its pictures.
+  960 px and look. If the owner named a set to match, show the scenes beside two or three of its pictures. Keep a
+  copy of the builder before a change; when a gate flags something after it, rebuild the old version and run the
+  same gate before taking the flag as yours (two banners' outline flags, blamed on a polish, were there before it).
+  When the scene goes into a page with a dark theme, screenshot it in that page in light and dark: a scene with a
+  filled backdrop needs a dark variant or a backdrop that follows the theme before it ships (a sign-in scene passed
+  the gate and two grading rounds, then its pale blob and white door glared on the dark page).
 - **D5. Critic**: the Lane D brief in `references/critic-brief.md`, a fresh agent, at most two rounds.
+- **D6. Grade any figure redrawn from a reference** (the owner's mascot, a character, a traced logo): the critic in
+  D5 judges whether the scene reads and will not catch a badly drawn claw. Run `scripts/ref_pairs.py REFERENCE.png
+  REDRAW.svg --scene SCENE.svg --out DIR --departures "<every deliberate change>"` (or `none`; it refuses to run
+  without it, and refuses a scene that does not hold the redraw's own path data), give `DIR/brief.md` word for word to a fresh general-purpose agent, save
+  its reply verbatim as `DIR/grade-N.md`, and deliver only when `finish_check.py REDRAW.svg SCENE.svg --graded DIR`
+  shows no `ungraded`. Never grade the figure yourself. The rules for rounds are under the likeness brief in
+  `references/critic-brief.md`.
 
 The style rules, the rig, a worked example and the fallback: `references/flat-people.md`. Four worked scenes:
 `python scripts/flat_people.py --demo <dir>` (source in `examples/flat_people_demo.py`).
@@ -362,7 +376,7 @@ relative to this skill's folder.
 | Script | Question it answers |
 |---|---|
 | `scripts/svg_probe.py` | What is this file really — vector or raster, font-dependent, what's the artwork box, will its ids or classes collide, is the figure a knockout? `--set` compares several files to each other. |
-| `scripts/svg_render.py` | What does it *look* like, at every size and on every background I claim to support? |
+| `scripts/svg_render.py` | What does it *look* like, at every size and on every background I claim to support? Its output is a contact sheet (each render letterboxed into a captioned square): never read positions or cut crops from it as if it were the drawing; to measure, render edge to edge, as `ref_pairs.py` does. |
 | `scripts/svg_check.py` | Is this the same artwork as the reference — and can this comparison actually detect that it isn't? |
 | `scripts/svg_verify.py` | Is the geometry itself sound — corners where none were intended, per-feature size errors, staircased edges? |
 | `scripts/svg_place.py` | Put artwork on a canvas at the right size, ids namespaced, dead defs pruned. |
@@ -370,6 +384,7 @@ relative to this skill's folder.
 | `scripts/svg_trace.py` | Raster to vector, with fidelity measured against the source. |
 | `scripts/svg_quality.py` | Is this mark as visually structured as the marks I am aiming at? |
 | `scripts/svg_vectorise.py` | Generated flat raster to delivered vector in one gated command. `--detect-palette` inspects flat colours; `--palette "#src=#brand,..."` traces in colour and remaps to brand hexes (Lane D Hybrid route). |
+| `scripts/ref_pairs.py` | Is this redraw the same figure as its reference, part by part? Builds reference-left / redraw-right crops at 2x, the filled-in likeness brief and `evidence.json` (the redraw's hash) for a fresh grader; `finish_check.py --graded DIR` then gates on that grade. |
 | `scripts/finish_check.py` | Lane C gate: fails a scene on student-work tells (airbrush overlays, see-through grey shadows, hairline share, blur, clip paths that draw nothing). `--route flat\|lines\|painting` (no browser), or `--route people` for Lane D: flat fills, one accent hue, accent share, namespaced ids (renders once to measure the accent). |
 | `scripts/flat_people.py` | Lane D toolkit: `Palette`, `Scene`, `place_traced`, the posable `Person` and the `PROPS`; `--pose-sheet` and `--demo` write the pose sheet and four worked scenes. |
 | `scripts/scene_compare.py` | Lane C: `sheet` lays out reference \| before \| now at one height; `crops` saves zoom crops by fraction boxes (run twice with the same boxes for before/now); `measure` prints strip scores (Lens 2), subject frame fill from group ids (Lens 3) and whether the animation runs (Lens 9). |
@@ -417,6 +432,10 @@ Clean up scratch renders and probe output. Leave the working tree as you found i
 | Edit the canonical skill folder, never a gitignored local mod mirror | `tests/test_docs.py::test_canonical_and_local_mod_copy_in_sync` |
 | No gradients, filters, images, text, outlines, or opacity in Lane D scenes | `scripts/finish_check.py --route people` + `tests/test_people_gate.py` |
 | No hand-copied style-library files; every public script documented | `tests/test_docs.py` (`test_style_library_rule`, `test_every_public_script_in_harness_table`) |
+| Never deliver a figure redrawn from a reference without a fresh agent's part-by-part grade of that exact file | `scripts/ref_pairs.py` (crops, brief, `evidence.json` hash) + `scripts/finish_check.py --graded DIR` (`ungraded` until a `grade-N.md` newer than the evidence; `ungraded` again once the file changes; `grade-fail` on Overall FAIL) + `tests/test_ref_grade.py` |
+| Never send a likeness brief without the deliberate departures, or with a scene that shows a different figure | `scripts/ref_pairs.py` (`--departures` required, written into `brief.md`; exits 2 when under 98% of the redraw's path data is in `--scene`) + `tests/test_ref_grade.py` (`test_departures_must_be_stated`, `test_scene_that_does_not_draw_the_redraw_refused`) |
+| A likeness grade places every fault in reference pixels, never in PNG pixels | `scripts/ref_pairs.py` (pairs rendered edge to edge with rulers in reference pixels; the brief asks for ruler positions) + `tests/test_ref_grade.py::test_rulers_read_in_reference_pixels` |
+| Never explain a staircase fail by guessing which part causes it | `scripts/finish_check.py --route people` prints `staircase by group` on a fail + `tests/test_ref_grade.py::test_staircase_is_attributed_per_group` |
 | Inspect 300% true-vector crops for abutting seams, geometric straightness, and pedal/prop contact (judgement call) | `scripts/svg_verify.py --zoom-sheet` + blind critic (`references/critic-brief.md`) |
 
 ## Traps

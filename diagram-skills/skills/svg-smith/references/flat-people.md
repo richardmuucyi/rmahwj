@@ -19,6 +19,10 @@ shipped, traced or measured; the style below is written in this skill's own word
   - **grounded** (small spot pictures): the whole person stands on a ground line, with room around.
   The canvas clips anything outside it (`overflow="hidden"`), so a cropped scene stays cropped when inlined.
   It must read at 320 px wide in under two seconds.
+- **An edge behind a figure shows through every gap in it.** A frame, card or window edge that runs behind a
+  figure reappears between its legs, beside its eyes, under its arm. Route it behind a solid part (a body, a claw,
+  an arm), or end it above or below the figure. On a crab banner a window's left edge showed beside an eye and as a
+  ring between two legs until it was moved behind the raised claw and an outer leg.
 - **Bodies that move.** Stiff upright figures in pure profile look like a kit. Lean the spine into the action
   (forward to type or listen, back to lounge or call out), turn the body three-quarter, cross the legs of a person
   who is relaxing.
@@ -123,12 +127,32 @@ trace:
      foreground wheels and limbs (never carve a backdrop around foreground masks).
 3. **Fit smooth low-node cubic Beziers ONLY to organic silhouettes** (hair, head, garment main + explicit shadow-fold
    path, hands, trousers, animals, foliage) using sub-pixel contour extraction + least-squares cubic Bezier fitting
-   (Philip Schneider) with degenerate micro-segment pruning — not `vtracer` pixel steps.
+   (Philip Schneider) with degenerate micro-segment pruning — not `vtracer` pixel steps. Space the kept outline
+   points for the scale the figure is placed at, not the underlay's: the staircase gate measures segments in the
+   final scene, so a figure that scores 0 at 1x can fail once scaled down (a traced crab placed at 0.44 scored 7).
+   Run `finish_check.py` on the scene as well as on the figure. Fix a local defect in a traced outline (a blunt
+   tip, a kink) by re-spacing that outline's own points, closer at the defect and growing away from it; never lay a
+   circle, hull or patch shape over it, because the join between patch and outline shows as a step.
 4. **Overlap abutting body layers by 4–6 px** (dilate under-layers strictly into the neighbouring mask: neck behind
    collar, wrist behind cuff, head behind hair, ankles behind trouser cuffs/shoes) so zero white hairline seam cracks
    open at 300% zoom.
 5. **Inspect 300% true-vector crops** (render the SVG at 3× resolution beside the PNG) with a fresh blind critic before
    delivery.
+
+**When the underlay is a shaded reference** (the owner's own mascot, drawn with gradients and gloss, not a flat
+generated image), flattening its colours into tones fails in three ways. Plan for each:
+
+- **Parts of one hue merge.** A claw in front of a body differs from it only in lightness, so it lands in the same
+  tone and the claw disappears into the body. Measure the lightness of each part on the reference (CIELAB L*) and
+  split the tone at a threshold between them; keep the part's own seam or rim tone.
+- **Shading becomes blotches.** Shadow tones flatten into pointed, lumpy patches (a shell read as a rock). Merge
+  shadow tones into the base, keep the light bands, and draw a band that comes out ragged as one smooth native curve
+  following the reference.
+- **Thin parts vanish.** Hooked tips and narrow points thinner than the smoothing are lost. Draw them natively.
+
+Draw the geometric parts natively from measurements too (rings, windows, eye whites, pupils, lids): a full trace of
+the same mascot turned its magnifier into a balloon and its eyes into boxes. Then grade the redraw against the
+reference (`SKILL.md`, Lane D step D6).
 
 ### Route 2: Quick `--palette` auto-trace (`svg_vectorise.py`, simple organic silhouettes only)
 

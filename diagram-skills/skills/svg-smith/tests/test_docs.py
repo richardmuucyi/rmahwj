@@ -80,7 +80,7 @@ def test_canonical_and_local_mod_copy_in_sync():
     diff = sorted(k for k in set(canon) & set(mirror) if canon[k] != mirror[k])
     assert not (only_canon or only_mirror or diff), (
         "Canonical skill folder and local mod mirror drifted. Edit ONLY the canonical skill folder "
-        "(never the gitignored mods/*/skills/ copy), then run mod_skills_local.py --write --only diagram-skills. "
+        "(never the gitignored mods/*/skills/ copy), then run the vault's `mod_skills_local.py --write --only diagram-skills` (in the vault's scripts folder) from the vault root. "
         f"only_canon={only_canon} only_mirror={only_mirror} diff={diff}"
     )
 
