@@ -8,6 +8,7 @@ Claude logs each assumption it makes while it works. You review them, mark them 
 - `/assumptions` shows what Claude assumed in this session. A side panel shows the same list.
 - Mark an assumption right, or mark it wrong and type the fix. If Claude is mid-turn, it reads the correction at its next step. If not, the correction goes in as your next prompt. It reads `Correction to assumption A<n> ("…"): <your fix>` and asks Claude to adjust the work that depended on it.
 - If you also install [`session-board`](../session-board), its recap shows how many assumptions are still open. This mod writes the count to a small file in `~/.claude/session-board/`. Nothing reaches the model.
+- Under an organisation policy with `allowedMcpServers`, Claude Code refuses the tool this mod adds and skips its instructions, so the mod does nothing (`claude --debug` shows `$.tool.register: allowedMcpServers (managed): plugins outside policy may not add tools`).
 
 ## Install
 
