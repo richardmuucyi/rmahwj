@@ -10,7 +10,7 @@ layout engine decides where everything goes. That trade is the whole point — y
 pixel control and get diagrams that stay editable, diffable and re-layoutable as the thing
 they describe changes.
 
-Tested with `d2` v0.9.0 (most measurements were first made on v0.7.1). `d2 layout` reports **dagre** and **elk** only; TALA is
+Tested with `d2` v0.10.1, where all eleven test suites pass (most measurements were first made on v0.7.1 and v0.9.0). `d2 layout` reports **dagre** and **elk** only; TALA is
 proprietary and not installed, so treat TALA-only features as unavailable.
 
 ## The delivery contract

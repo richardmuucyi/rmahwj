@@ -122,9 +122,11 @@ wrapper page first — otherwise the browser scales-to-fit and the image comes o
 cropped — and it confirms the PNG really appeared, because Chromium exits 0 on some
 failures.
 
-A headless browser is the *correct* converter rather than merely a convenient one: D2
-embeds Markdown as HTML `<foreignObject>`, which only an HTML-capable renderer draws.
-`rsvg-convert`, Inkscape and cairosvg drop those blocks without warning.
+A headless browser is the *correct* converter rather than merely a convenient one: D2 up
+to v0.9 embeds Markdown as HTML `<foreignObject>`, which only an HTML-capable renderer draws;
+`rsvg-convert`, Inkscape and cairosvg drop those blocks without warning. v0.10 draws Markdown
+as SVG `<text>` in a nested `<svg>` instead (checked on v0.10.1), but an SVG made with an
+older d2 still has the HTML form.
 
 ### ASCII notes
 
@@ -223,9 +225,9 @@ descendant connections. Use ELK or TALA.
 **HTML inside a Markdown block breaks the diagram.** The SVG is XML, so the HTML must be
 well-formed: `<br/>`, not `<br>`.
 
-**Markdown does not render in some SVG viewers.** D2 implements Markdown with XHTML
-`<foreignObject>`, so the viewer needs an HTML engine. Browsers are fine; Adobe
-Illustrator and similar pure-SVG editors are not.
+**Markdown does not render in some SVG viewers.** D2 up to v0.9 implements Markdown with
+XHTML `<foreignObject>`, so the viewer needs an HTML engine. Browsers are fine; Adobe
+Illustrator and similar pure-SVG editors are not. v0.10 draws it as SVG `<text>`.
 
 **An embedded SVG is not interactive.** Tooltips and links survive in inline `<svg>`,
 `<object>`, `<iframe>` and `<embed>`. They are lost in `<img>` and CSS `background-image`,
@@ -298,9 +300,10 @@ temporary copy: light unless you pass `--color-scheme dark`. The SVG you keep is
 untouched. The flag picks between the sets an SVG carries and cannot invent one, so a
 light-only SVG stays light under `--color-scheme dark` (the script prints a note).
 
-**A headless browser is the correct converter, not a convenient one.** D2 embeds Markdown
-as HTML `<foreignObject>`, which only an HTML-capable renderer draws. `rsvg-convert`,
-Inkscape and cairosvg silently drop those blocks.
+**A headless browser is the correct converter, not a convenient one.** D2 up to v0.9
+embeds Markdown as HTML `<foreignObject>`, which only an HTML-capable renderer draws;
+`rsvg-convert`, Inkscape and cairosvg silently drop those blocks. v0.10 draws it as SVG
+`<text>`, but the converter has to handle SVGs from either.
 
 Keep the `.d2` when you deliver a PNG. The raster is the output; the source is what gets
 edited next time, and the SVG in between regenerates in one command.

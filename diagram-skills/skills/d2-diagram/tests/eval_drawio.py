@@ -130,7 +130,10 @@ def svg_facts(svg: Path):
             r = body[0]
             rects[d2id] = (float(r.get("x")) - vb[0], float(r.get("y")) - vb[1], float(r.get("width")),
                            float(r.get("height")))
-        path = next((p for p in g if p.tag == SVG + "path" and "connection" in (p.get("class") or "")), None)
+        # d2 0.10 wraps a line that another line crosses in a class-less <g mask=...>, so look one
+        # level into such a wrapper too; looking only at direct children left those lines unchecked
+        kids = [c for c in g] + [k for c in g if c.tag == SVG + "g" and not c.get("class") for k in c]
+        path = next((p for p in kids if p.tag == SVG + "path" and "connection" in (p.get("class") or "")), None)
         if path is not None:
             nums = [float(v) for v in re.findall(r"-?\d+\.?\d*", path.get("d"))]
             ends[d2id] = ((nums[0] - vb[0], nums[1] - vb[1]), (nums[-2] - vb[0], nums[-1] - vb[1]))

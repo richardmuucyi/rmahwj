@@ -112,6 +112,52 @@ def mat_scale(m: Matrix) -> float:
     return math.sqrt(abs(m[0] * m[3] - m[1] * m[2])) or 1.0
 
 
+def is_native_md(el: ET.Element) -> bool:
+    """d2 0.10 draws a Markdown block as <text> runs in a nested <svg> holding a <g class="md">;
+    0.9 used a <foreignObject> holding HTML. Both reach markdown()."""
+    return el.tag == SVG + "svg" and any(
+        c.tag == SVG + "g" and "md" in (c.get("class") or "").split() for c in el)
+
+
+def native_md_html(el: ET.Element, colour: str) -> tuple[str, str]:
+    """Rebuild a draw.io HTML label from d2 0.10's Markdown runs.
+
+    d2 has already wrapped the text into lines, one <text> run per word or space. Runs on
+    one baseline make a line; a line that continues the one above at the same size is
+    joined to it with a space, so draw.io can wrap it again for its own font; a change of
+    size or a wider gap starts a new paragraph. Bold and italic come from the run's class."""
+    g = next(c for c in el if c.tag == SVG + "g" and "md" in (c.get("class") or "").split())
+    lines: list[tuple[float, float, list[str]]] = []  # (baseline, size, pieces)
+    for t in g.iter(SVG + "text"):
+        cls = (t.get("class") or "").split()
+        size = float(t.get("font-size") or 16)
+        y = float(t.get("y") or 0)
+        piece = html.escape(t.text or "")
+        if any(c in cls for c in ("text-bold", "text-semibold")) and size <= 16:
+            piece = f"<b>{piece}</b>"
+        if "text-italic" in cls:
+            piece = f"<i>{piece}</i>"
+        if t.get("fill") and colour == "#000000":
+            colour = t.get("fill")
+        if lines and abs(lines[-1][0] - y) < 0.5:
+            lines[-1][2].append(piece)
+        else:
+            lines.append((y, size, [piece]))
+    paras: list[tuple[float, str]] = []
+    prev = None
+    for y, size, pieces in lines:
+        text = "".join(pieces).strip()
+        if prev and prev[1] == size and y - prev[0] <= size * 1.6:
+            paras[-1] = (size, paras[-1][1] + " " + text)
+        else:
+            paras.append((size, text))
+        prev = (y, size)
+    out = []
+    for size, text in paras:
+        out.append(f'<b style="font-size:{num(size)}px">{text}</b>' if size > 16 else text)
+    return "<br>".join(out), colour
+
+
 def parse_transform(text: str | None) -> Matrix:
     m = IDENTITY
     for name, args in re.findall(r"(\w+)\s*\(([^)]*)\)", text or ""):
@@ -604,6 +650,8 @@ class Page:
         self.by_id: dict[str, ET.Element] = {}
         self.origin: dict[str, tuple[float, float]] = {"1": (0.0, 0.0)}
         self.boxes: dict[str, Box] = {}
+        # a shape with its label outside it: d2 0.10 starts a line at the edge of both together
+        self.extents: dict[str, Box] = {}
         self.parents_used: set[str] = set()
         self.n = 0
         self.background = "#FFFFFF"
@@ -905,7 +953,7 @@ class Converter:
             prim = self.prim(el, m)
             if prim:
                 self.shape_cell([prim], "1", None, None, None, None, False, opacity, False)
-        elif tag == "foreignObject":
+        elif tag == "foreignObject" or is_native_md(el):
             self.markdown(el, m, "1", None, None, None)
 
     # ---------------------------------------------------------------- objects
@@ -1014,7 +1062,7 @@ class Converter:
                     t = read_text(c, cm, self.css, self.measure)
                     if t:
                         texts.append(t)
-                elif tag == "foreignObject":
+                elif tag == "foreignObject" or is_native_md(c):
                     md.append((c, cm))
                 elif tag in DRAWABLE:
                     p = self.prim(c, cm)
@@ -1064,6 +1112,9 @@ class Converter:
             main = self.image_cell(images[0], parent, label, d2id, tooltip, link)
             rest_images = images[1:]
         self.cells_by_key[(ns, d2id)] = main
+        if label is not None and main in self.page.boxes:
+            self.page.extents[main] = union([self.page.boxes[main], Box(
+                label.left, label.cy - label.drawio_height / 2, label.width, label.drawio_height)])
         for img in rest_images:
             self.image_cell(img, main, None, None, None, None)
         for t in texts:
@@ -1259,7 +1310,9 @@ class Converter:
         div = next(iter(el), None)
         colour = "#000000"
         inner = ""
-        if div is not None:
+        if is_native_md(el):
+            inner, colour = native_md_html(el, colour)
+        elif div is not None:
             for cls in (div.get("class") or "").split():
                 if cls.startswith("color-"):
                     colour = self.css.colours.get(("color", cls), colour)
@@ -1352,7 +1405,8 @@ class Converter:
         for side, pt, cell, key in (("source", start_tip, src_cell, "exit"), ("target", end_tip, dst_cell, "entry")):
             ET.SubElement(geom, "mxPoint", x=num(pt[0] - ox), y=num(pt[1] - oy), **{"as": side + "Point"})
             box = page.boxes.get(cell) if cell else None
-            if box is not None and box.contains(pt[0], pt[1], tol=8):
+            ext = page.extents.get(cell, box) if cell else None
+            if box is not None and (box.contains(pt[0], pt[1], tol=8) or ext.contains(pt[0], pt[1], tol=8)):
                 fx = min(1.0, max(0.0, (pt[0] - box.x) / box.w)) if box.w else 0.5
                 fy = min(1.0, max(0.0, (pt[1] - box.y) / box.h)) if box.h else 0.5
                 fx, fy = round(fx, 4), round(fy, 4)  # 2 decimals tilted a straight line by 1.4 px

@@ -35,11 +35,23 @@ REQUIRED_JSON_KEYS = ["critical", "polish", "reading_order_ok", "semantic_mismat
 CLERK_LINE = re.compile(r"^([ \t]*)clerk:", re.MULTILINE)
 
 
-def _lf(data: bytes) -> bytes:
-    """LF-normalize before comparing rendered bytes -- a checked-out .svg carries
-    CRLF on Windows while a freshly rendered one does not, and raw byte comparison
-    across that boundary reports drift that was never actually there."""
-    return data.replace(b"\r\n", b"\n")
+_GEOMETRY = re.compile(r'<(rect|path|polygon|ellipse|circle|line|text)\b([^>]*)>([^<]*)')
+_COORD = re.compile(r'\b(x|y|width|height|d|points|cx|cy|r|rx|ry|x1|y1|x2|y2)="([^"]*)"')
+
+
+def _drawn(svg: str) -> list:
+    """What an SVG draws: each element's coordinates and each label's text, in order.
+
+    Not its bytes: d2 0.10 writes the same picture as 0.9 with different markup
+    (`/>` for ` />`, no `rx="0"`, a smaller embedded font), so a byte comparison
+    called an unchanged source changed on every d2 upgrade. A changed source still
+    moves a coordinate or changes a label, and that is what is compared."""
+    svg = re.sub(r"<style.*?</style>", "", svg, flags=re.S)
+    out = []
+    for tag, attrs, text in _GEOMETRY.findall(svg):
+        coords = tuple((k, v) for k, v in _COORD.findall(attrs) if not (k == "rx" and v == "0"))
+        out.append((tag, coords, text.strip() if tag == "text" else ""))
+    return out
 
 
 def check_template() -> list:
@@ -95,7 +107,7 @@ def check_fixtures() -> list:
                 continue
             if not svg.exists():
                 bad.append(f"missing committed render {svg}")
-            elif _lf(fresh.read_bytes()) != _lf(svg.read_bytes()):
+            elif _drawn(fresh.read_text(encoding="utf-8")) != _drawn(svg.read_text(encoding="utf-8")):
                 bad.append(
                     f"{name}.d2 no longer matches the committed {name}.svg -- "
                     f"the source changed; regenerate both {name}.svg and {name}.png"

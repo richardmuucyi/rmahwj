@@ -97,8 +97,22 @@ PROBE = r"""() => {
             innerH: ib ? ib.height : null,
             declaredH: b ? b.h : null};
   }).filter(f => f.box);
+  // d2 0.10 stopped using foreignObject: a Markdown block is <text> inside a nested
+  // <svg overflow="hidden"> sized to the box, so the overflow is cut off by that svg.
+  // A bounding rect ignores clipping, so the group's rect is the content's full extent.
+  // The nested svg's own rect is the union of its contents too, not its viewport: the
+  // box is the background rect d2 draws first inside it, sized to the box.
+  for (const g of svg.querySelectorAll('svg > g.md')) {
+    const bg = g.parentElement.querySelector(':scope > rect');
+    const b = bg ? box(bg) : null, gb = box(g);
+    if (!b || !gb) continue;
+    fos.push({kind: 'markdown', box: b,
+              content: (g.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+              innerH: gb.y + gb.h - b.y, declaredH: b.h});
+  }
 
   const shapes = [...svg.querySelectorAll('g[class]')].map(g => {
+    if (g.classList.contains('md')) return null;
     const outline = g.querySelector(':scope > rect, :scope > ellipse, :scope > circle, :scope > polygon, :scope > path');
     if (!outline) return null;
     if (outline.tagName.toLowerCase() === 'path') {
