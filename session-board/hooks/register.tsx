@@ -1568,8 +1568,8 @@ function thisSession($: EngineInterface, l: Live, t: number, width: number, ui: 
             const [filled, empty] = barCells(p.done, p.total, 16)
             return (
               <Text>
-                <Text color="cyan">{'▰'.repeat(filled)}</Text>
-                <Text dimColor>{'▱'.repeat(empty)}</Text>
+                <Text color="cyan">{'█'.repeat(filled)}</Text>
+                <Text dimColor>{'░'.repeat(empty)}</Text>
               </Text>
             )
           })()}
@@ -2006,8 +2006,8 @@ function liveStrip($: EngineInterface, columns: number, l: Live, running: number
     used += 10 + count.length
     parts.push(
       <Text key="sb-live-bar">
-        <Text color="cyan">{'▰'.repeat(filled)}</Text>
-        <Text dimColor>{'▱'.repeat(empty)}</Text>
+        <Text color="cyan">{'█'.repeat(filled)}</Text>
+        <Text dimColor>{'░'.repeat(empty)}</Text>
         <Text bold>{count}</Text>
       </Text>,
     )
@@ -3012,8 +3012,8 @@ export const register: Register = (on, options) => {
                 const [filled, empty] = barCells(c.progress.done, c.progress.total, 10)
                 return (
                   <Text>
-                    <Text color={color}>{'▰'.repeat(filled)}</Text>
-                    <Text dimColor>{'▱'.repeat(empty)}</Text>
+                    <Text color={color}>{'█'.repeat(filled)}</Text>
+                    <Text dimColor>{'░'.repeat(empty)}</Text>
                     <Text dimColor>{` ${c.progress.done}/${c.progress.total} tasks`}</Text>
                   </Text>
                 )

@@ -181,7 +181,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     // The strip while it works: task bar, what it is on, subagents. No files link (removed in 0.31.3).
     const band = await $.ui.mount({ plugin: 'session-board', surface, component: 'AbovePrompt', props: BAND })
     const row = await band.find({ key: 'sb-live' })
-    expect(row?.text.replace(/\s+/g, ' ').trim()).toBe('↳ Editing register.tsx │ ▰▰▰▱▱▱▱▱▱▱ 1/3 Running tests │ ◈ Explore · haiku')
+    expect(row?.text.replace(/\s+/g, ' ').trim()).toBe('↳ Editing register.tsx │ ███░░░░░░░ 1/3 Running tests │ ◈ Explore · haiku')
     expect(await band.find({ key: 'sb-live-files' })).toBeUndefined()
     expect(await band.find({ key: 'engine-own' })).toBeDefined()
     await band.unmount()
@@ -422,7 +422,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await $.tool.call({ tool: 'Edit', file_path: '/home/me/vault/a.md', old_string: 'x', new_string: 'y' })
     await clock.advance(5_000)
     const band = await $.ui.mount({ plugin: 'session-board', surface, component: 'AbovePrompt', props: BAND })
-    expect((await band.find({ key: 'sb-live' }))?.text.replace(/\s+/g, ' ').trim()).toBe('↳ Editing a.md │ ▰▰▰▰▰▱▱▱▱▱ 1/2 Doing two')
+    expect((await band.find({ key: 'sb-live' }))?.text.replace(/\s+/g, ' ').trim()).toBe('↳ Editing a.md │ █████░░░░░ 1/2 Doing two')
     expect(await band.find({ key: 'sb-live-files' })).toBeUndefined()
     await band.unmount()
     const pane = await $.ui.mount({ plugin: 'session-board', surface, component: 'Pane', requestId: 'session-board', props: PANE_PROPS })
