@@ -230,7 +230,7 @@ test('log: a refused write never breaks the guard', async ($, on) => {
   // the write was tried, and refused
   expect(r.denied).toEqual([OWN])
   // the chip still draws
-  const band = await $.ui.mount({ plugin: 'session-board', surface, component: 'AbovePrompt', props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 10 }, view: {} } })
+  const band = await $.ui.mount({ plugin: 'session-board', surface, component: 'AbovePrompt', props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 10 }, view: {} } })
   const chip = await band.find({ key: 'sb-guard' })
   expect(chip!.text.replace(/\s+/g, ' ')).toContain('Actions ▾')
   await band.unmount()

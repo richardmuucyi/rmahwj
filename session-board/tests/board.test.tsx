@@ -19,6 +19,7 @@ const card = (over: Record<string, unknown>) =>
 
 const BAND = {
   hasSurvey: false,
+  isCollapsed: false,
   isWorking: false,
   maxRows: 10,
   bodyColumns: 130,
@@ -109,7 +110,7 @@ async function endTurn($: Engine, turnId: string, background: { id: string; type
 }
 
 for (const surface of ['terminal', 'desktop'] as const) {
-  test(`board splits this folder from other folders, from facts only (${surface})`, async ($, on) => {
+  test(`board lists this folder's sessions and your last inputs, not other folders, from facts only (${surface})`, async ($, on) => {
     const clock = mock.clock(on, { now: 1_000_000 })
     const files = new Map<string, string>()
     const statuses: (string | undefined)[] = []
@@ -233,17 +234,22 @@ for (const surface of ['terminal', 'desktop'] as const) {
     })
     const texts = (await pane.findAll({ type: 'Text' })).map(x => x.text)
     const at = (re: RegExp) => texts.findIndex(x => re.test(x))
-    // Summary pills first, then THIS FOLDER with its cards, then OTHER FOLDERS by folder.
+    // Summary pills first (every live session, other folders included), then THIS SESSION, LAST INPUTS, and THIS FOLDER
+    // with its cards. Other folders are not listed: they are in the strip.
     expect(at(/^ \?1 $/)).toBeGreaterThanOrEqual(0)
-    expect(at(/^ THIS FOLDER $/)).toBeGreaterThan(at(/^ \?1 $/))
+    expect(at(/^ THIS SESSION $/)).toBeGreaterThan(at(/^ \?1 $/))
+    expect(at(/^ LAST INPUTS $/)).toBeGreaterThan(at(/^ THIS SESSION $/))
+    // Only what you typed: the task reports that arrived as prompts are not inputs.
+    expect(texts.filter(x => /^Build the board\s*$/.test(x))).toHaveLength(1)
+    expect(at(/^Build the board\s*$/)).toBeGreaterThan(at(/^ LAST INPUTS $/))
+    expect(at(/^ THIS FOLDER $/)).toBeGreaterThan(at(/^Build the board\s*$/))
     expect(at(/vault · 3/)).toBeGreaterThan(0)
     expect(at(/“Tidy the inbox”/)).toBeGreaterThan(at(/^ THIS FOLDER $/))
     expect(at(/→ Editing Waiting\.md/)).toBeGreaterThan(0)
     expect(at(/· you/)).toBeGreaterThan(0)
-    expect(at(/^ OTHER FOLDERS $/)).toBeGreaterThan(at(/Tidy the inbox/))
-    expect(at(/^iams-ups$/)).toBeGreaterThan(at(/^ OTHER FOLDERS $/))
-    expect(at(/\? Needs you/)).toBeGreaterThan(at(/^iams-ups$/))
-    expect(at(/→ Approve: Run the deploy/)).toBeGreaterThan(0)
+    expect(at(/^ OTHER FOLDERS $/)).toBe(-1)
+    expect(at(/^iams-ups$/)).toBe(-1)
+    expect(at(/→ Approve: Run the deploy/)).toBe(-1)
     // Ended sessions fold away (the stopped old-version card is live, not ended).
     expect(at(/Ended/)).toBe(-1)
     expect(at(/task-notification/)).toBe(-1)
@@ -371,6 +377,35 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(own(files, 'new').status).toBe('open')
     expect(own(files, 'new').asked).toBe('')
     expect(own(files, 'old').status).toBe('closed')
+  })
+
+  test(`LAST INPUTS lists your last 10 prompts, newest first, without slash commands or task reports (${surface})`, async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000_000 })
+    const files = new Map<string, string>()
+    const statuses: (string | undefined)[] = []
+    bottom(on, files, { id: { value: 'me' }, statuses })
+    // An ended session in another folder is not listed, not even under Ended.
+    files.set(`${DIR}/far.json`, card({ id: 'far', folder: '/home/me/elsewhere', project: 'elsewhere', asked: 'Old work', status: 'closed' }))
+
+    await $.session.start({ cwd: '/home/me/vault', surface, isInteractive: true })
+    for (let i = 1; i <= 12; i++) {
+      await $.prompt.submit({ text: `Prompt ${i}`, origin: { kind: 'composer' }, wait: false })
+      await clock.advance(60_000)
+    }
+    await $.prompt.submit({ text: '/sessions', origin: { kind: 'composer' }, wait: false })
+    await $.prompt.submit({ text: '<task-notification><task-id>b1</task-id></task-notification>', origin: { kind: 'task-notification' }, wait: false })
+
+    const pane = await $.ui.mount({ plugin: 'session-board', surface, component: 'Pane', requestId: 'session-board', props: PANE_PROPS })
+    const texts = (await pane.findAll({ type: 'Text' })).map(x => x.text)
+    const rows = texts.filter(x => /^Prompt \d+\s*$/.test(x)).map(x => x.trim())
+    expect(rows).toEqual(['Prompt 12', 'Prompt 11', 'Prompt 10', 'Prompt 9', 'Prompt 8', 'Prompt 7', 'Prompt 6', 'Prompt 5', 'Prompt 4', 'Prompt 3'])
+    expect(texts.some(x => /\/sessions/.test(x))).toBe(false)
+    expect(texts.some(x => /task-notification/.test(x))).toBe(false)
+    // The newest is 1m old, the oldest kept 10m.
+    expect(texts).toContain('1m')
+    expect(texts).toContain('10m')
+    expect(texts.some(x => /Ended|Old work|elsewhere/.test(x))).toBe(false)
+    await pane.unmount()
   })
 }
 

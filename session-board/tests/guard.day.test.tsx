@@ -186,7 +186,7 @@ test('day line: it is not in the strip above the prompt, only in the Context tab
   await turn($, 't1')
   await $.session.measure(measure(512_000))
   await clock.advance(1_000)
-  const band = await $.ui.mount({ plugin: 'session-board', surface, component: 'AbovePrompt', props: { hasSurvey: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 10 }, view: {} } })
+  const band = await $.ui.mount({ plugin: 'session-board', surface, component: 'AbovePrompt', props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 10, bodyColumns: 120, scroll: { offset: 0, bodyRows: 10 }, view: {} } })
   expect(await band.find({ key: 'sb-guard-day' })).toBeUndefined()
   await band.unmount()
   // and on the other tabs

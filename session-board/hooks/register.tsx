@@ -49,6 +49,9 @@ const liveAtom = atom({ plugin: 'session-board', key: 'live' } as const, {
   bgRows: [],
 })
 const turnsAtom = atom({ plugin: 'session-board', key: 'turns' } as const, [])
+const inputsAtom = atom({ plugin: 'session-board', key: 'inputs' } as const, [])
+/** How many of your prompts the Sessions tab lists. */
+const INPUTS_KEPT = 10
 const journalAtom = atom({ plugin: 'session-board', key: 'journal' } as const, null)
 const expandedAtom = atom({ plugin: 'session-board', key: 'expanded' } as const, null)
 const reviewAtom = atom({ plugin: 'session-board', key: 'review' } as const, { open: 0, high: 0 })
@@ -2411,7 +2414,13 @@ export const register: Register = (on, options) => {
     if (me && isYours && !isTaskReport && text !== '' && !text.startsWith('/')) me = { ...me, asked: short(text, 120), first: me.first || short(text, 120) }
     if (isYours && !isTaskReport && text !== '') await update($, recapAtom, () => null)
     const result = await next(e)
-    if (me && 'drop' in result && result.drop !== undefined && previous !== undefined) me = { ...me, asked: previous, first: previousFirst }
+    const isDropped = 'drop' in result && result.drop !== undefined
+    if (me && isDropped && previous !== undefined) me = { ...me, asked: previous, first: previousFirst }
+    // Your last prompts, for the Sessions tab: only what you typed and the session took, not slash commands.
+    if (isYours && !isTaskReport && text !== '' && !text.startsWith('/') && !isDropped) {
+      const entry = { text: short(text, 500), at: t }
+      await update($, inputsAtom, v => [entry, ...v].slice(0, INPUTS_KEPT))
+    }
     if (me && me.asked !== previous) {
       isDirty = true
       await flush($)
@@ -3034,16 +3043,12 @@ export const register: Register = (on, options) => {
     }
 
     const live = cards.filter(c => !isEnded(c))
-    const ended = cards.filter(isEnded)
     const showAll = await read($, showEnded)
-    const here = live.filter(c => folderKey(c.folder) === ownFolder)
-    const elsewhere = live.filter(c => folderKey(c.folder) !== ownFolder)
-    // Other folders, grouped, the group with the most urgent session first (cards are sorted).
-    const groups = new Map<string, BoardEntry[]>()
-    for (const c of elsewhere) {
-      const key = folderKey(c.folder)
-      groups.set(key, [...(groups.get(key) ?? []), c])
-    }
+    // Only this folder's sessions are listed; other folders are in the strip above the prompt.
+    const isHere = (c: BoardEntry) => folderKey(c.folder) === ownFolder
+    const here = live.filter(isHere)
+    const ended = cards.filter(c => isEnded(c) && isHere(c))
+    const inputs = await read($, inputsAtom)
     // Summary counts across every live session, this one included.
     const counts = (['needs-you', 'working', 'replied', 'background'] as const)
       .map(st => [st, live.filter(c => c.status === st).length] as const)
@@ -3064,6 +3069,26 @@ export const register: Register = (on, options) => {
         )}
         {thisSession($, l, t, width, { Box, Text, Button })}
         <Box marginTop={1}>
+          {pill('sb-inputs', 'magenta', 'LAST INPUTS')}
+          <Text dimColor>
+            {'  '}
+            {inputs.length}
+          </Text>
+        </Box>
+        {inputs.length === 0 && <Text dimColor>Nothing typed in this session yet.</Text>}
+        {inputs.map((p, i) => {
+          // "▌ Fix the login page            3m": your words, then how long ago at the right edge.
+          const when = ago(t - p.at)
+          const room = Math.max(8, width - 2 - when.length - 2)
+          return (
+            <Text key={`sb-input-${i}`}>
+              <Text color="magenta">▌ </Text>
+              <Text>{`${short(p.text, room).padEnd(room)}  `}</Text>
+              <Text dimColor>{when}</Text>
+            </Text>
+          )
+        })}
+        <Box marginTop={1}>
           {pill('sb-here', 'blue', 'THIS FOLDER')}
           <Text dimColor>
             {'  '}
@@ -3071,14 +3096,6 @@ export const register: Register = (on, options) => {
           </Text>
         </Box>
         {here.map(card)}
-        <Box marginTop={1}>{pill('sb-elsewhere', 'gray', 'OTHER FOLDERS', 'white')}</Box>
-        {groups.size === 0 && <Text dimColor>No sessions in other folders.</Text>}
-        {[...groups.values()].map(list => (
-          <Box key={`sb-group-${list[0]!.id}`} flexDirection="column" marginTop={1}>
-            <Text bold>{short(folderLabel(list[0]!.folder, list[0]!.project, cards), width)}</Text>
-            {list.map(card)}
-          </Box>
-        ))}
         {ended.length > 0 && (
           <Box marginTop={1}>
             <Button key="sb-toggle-ended" plain onPress={() => update($, showEnded, v => !v)}>

@@ -9,6 +9,7 @@ const DIR = '/home/me/.claude/session-board'
 const NOTES = '/home/me/vault/notes.md'
 const BAND = {
   hasSurvey: false,
+  isCollapsed: false,
   isWorking: false,
   maxRows: 10,
   bodyColumns: 130,
@@ -63,7 +64,7 @@ function bottom(on: On, files: Map<string, string>, repo: Repo, idOf: () => stri
   on('classic.Stop', () => ({}))
   on('tool.call', (_$, e) => ({
     result: {
-      filePath: e.file_path,
+      filePath: 'file_path' in e ? e.file_path : undefined,
       structuredPatch: [{ oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, lines: ['-a', '+b'] }],
       originalFile: 'a',
     },

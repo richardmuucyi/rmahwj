@@ -17,6 +17,7 @@ const PANE_PROPS = {
 }
 const BAND = {
   hasSurvey: false,
+  isCollapsed: false,
   isWorking: true,
   maxRows: 10,
   bodyColumns: 130,
@@ -168,7 +169,16 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await $.tool.call({ tool: 'TaskUpdate', taskId: '1', status: 'completed' })
     await $.tool.call({ tool: 'TaskUpdate', taskId: '2', status: 'in_progress' })
     // A subagent: its model resolved at spawn, its activity from its own tool calls.
-    await $.agent.spawn({ prompt: 'find', description: 'Find the config files', subagentType: 'Explore' })
+    await $.agent.spawn({
+      tool_use_id: 'tu-a1',
+      prompt: 'find',
+      description: 'Find the config files',
+      subagentType: 'Explore',
+      provider: { plugin: 'engine', tier: 'core' },
+      parentModel: 'claude-opus-4-1-20250805',
+      background: false,
+      fork: false,
+    })
     await step($, { turnId: 't1-a1', index: 0, model: 'claude-haiku-4-5-20251001', agentId: 'a1' })
     await $.tool.call({ tool: 'Grep', pattern: 'x', agentId: 'a1' })
     await $.tool.call({ tool: 'Write', file_path: '/home/me/vault/src/new.ts', content: 'a\nb\n' })
@@ -408,7 +418,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     on('tool.call', (_$, e) =>
       e.tool === 'TodoWrite'
         ? { result: 'ok' }
-        : { result: { filePath: e.file_path, structuredPatch: [{ oldStart: 3, oldLines: 1, newStart: 3, newLines: 1, lines: ['-x', '+y'] }], originalFile: 'x' } },
+        : { result: { filePath: 'file_path' in e ? e.file_path : undefined, structuredPatch: [{ oldStart: 3, oldLines: 1, newStart: 3, newLines: 1, lines: ['-x', '+y'] }], originalFile: 'x' } },
     )
     await $.session.start({ cwd: '/home/me/vault', surface, isInteractive: true })
     await $.turn.start({ text: 'Fix', turnId: 't1' })
@@ -446,7 +456,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     const repo: Repo = { isRepo: false, status: [], numstat: [], runs: [] }
     bottom(on, files, repo)
     const body = Array.from({ length: 20 }, (_, i) => `line ${i + 1}`).join('\n')
-    on('tool.call', (_$, e) => ({ result: { type: 'create', filePath: e.file_path, content: body, structuredPatch: [], originalFile: null } }))
+    on('tool.call', (_$, e) => ({ result: { type: 'create', filePath: 'file_path' in e ? e.file_path : undefined, content: body, structuredPatch: [], originalFile: null } }))
     await $.session.start({ cwd: '/home/me/vault', surface, isInteractive: true })
     await $.turn.start({ text: 'Scratch', turnId: 't1' })
     for (let i = 1; i <= 10; i++) await $.tool.call({ tool: 'Write', file_path: `/home/me/vault/scratchpad/p${i}.py`, content: body })

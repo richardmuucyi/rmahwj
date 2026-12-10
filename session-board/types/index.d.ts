@@ -214,6 +214,10 @@ declare module 'claude-code' {
       journal: { today: number } | null
       /** This session's turns, newest first (the last 20). */
       turns: TurnRecord[]
+      /** Your last 10 prompts in this session, newest first, for the Sessions tab's LAST INPUTS section: only what you
+       *  typed (not task reports, peers' messages or slash commands), on one line, cut at 500 characters. Kept across
+       *  /clear; a restart starts it empty. */
+      inputs: { text: string; at: number }[]
       /** The turn whose full card is open in the Turns tab's history. */
       expanded: string | null
       /** Assumptions still open in this session, as the assumptions mod reports them. */

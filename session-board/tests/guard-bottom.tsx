@@ -67,6 +67,7 @@ export const rig = (over: Partial<Rig> = {}): Rig => ({
 
 export const BAND = {
   hasSurvey: false,
+  isCollapsed: false,
   isWorking: false,
   maxRows: 10,
   bodyColumns: 120,
