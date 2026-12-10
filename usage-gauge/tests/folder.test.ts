@@ -95,7 +95,7 @@ test('the gauge\'s three emoji glyphs take two cells, as width.test.tsx counts t
   expect(cellWidth('⏱ 1h')).toBe(5)
   expect(cellWidth('⏳')).toBe(2)
   // The narrow symbols the rows also draw stay one cell.
-  expect(cellWidth('● ◉ ↓ ± ↑ ▰ ▱ ↻ › …')).toBe(19)
+  expect(cellWidth('● ◉ ↓ ± ↑ █ ░ ↻ › …')).toBe(19)
 })
 
 test('the text of a drawn element: its strings in order, through every child; a button\'s label when it has no children', () => {

@@ -123,7 +123,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await gauge.pass(0)
     expect(await gauge.row1()).toBe(`${HEAD} main ↓2 ±4 ↑1`)
     // The rows around it are the ones the gauge always drew.
-    expect(await gauge.row2()).toBe('context ▰▰▰▰▱▱▱▱▱▱ 42% 84k 5 hour ▰▰▰▰▰▰▰▱▱▱ 71% ↻ 2:40pm weekly ▰▱▱▱▱▱▱▱▱▱ 18% ↻ Mon 19 Oct 9am')
+    expect(await gauge.row2()).toBe('context ████░░░░░░ 42% 84k 5 hour ███████░░░ 71% ↻ 2:40pm weekly █░░░░░░░░░ 18% ↻ Mon 19 Oct 9am')
   })
 
   test(`files git does not track yet get a dim slot of their own, only when there are some (${surface})`, async ($, on) => {

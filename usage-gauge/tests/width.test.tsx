@@ -155,19 +155,19 @@ async function drawn($: Engine, on: On, surface: Surface, s: Scenario = TYPICAL,
 
 const WIDE = {
   r1: 'claude-opus-4-1-20250805 ● high ⏱ 1h 12m ⏳ 60m 90% $3.84 ⚡ 62 t/s',
-  r2: 'context ▰▰▰▰▱▱▱▱▱▱ 42% 84k 5 hour ▰▰▰▰▰▰▰▱▱▱ 71% ↻ 2:40pm weekly ▰▱▱▱▱▱▱▱▱▱ 18% ↻ Mon 19 Oct 9am',
+  r2: 'context ████░░░░░░ 42% 84k 5 hour ███████░░░ 71% ↻ 2:40pm weekly █░░░░░░░░░ 18% ↻ Mon 19 Oct 9am',
 }
 const NARROW = {
   r1: 'opus-4-1 ● high ⏱ 1h 12m ⏳ 60m 90% $3.84 ⚡ 62 t/s',
-  r2: 'ctx ▰▰▰▰▱▱▱▱▱▱ 42% 84k 5h ▰▰▰▰▰▰▰▱▱▱ 71% ↻ 2:40pm wk ▰▱▱▱▱▱▱▱▱▱ 18%',
+  r2: 'ctx ████░░░░░░ 42% 84k 5h ███████░░░ 71% ↻ 2:40pm wk █░░░░░░░░░ 18%',
 }
 const HEAVY_WIDE = {
   r1: 'claude-haiku-4-5-20251001 ◉ xhigh ⏱ 12h 40m ⏳ 5m 100% $12.34 ⚡ 120 t/s',
-  r2: 'context ▰▰▰▰▰▰▰▰▰▰ 100% 1.0M 5 hour ▰▰▰▰▰▰▰▰▰▰ 100% ↻ 12:40am weekly ▰▰▰▰▰▰▰▰▰▰ 100% ↻ Wed 21 Oct 12:30pm',
+  r2: 'context ██████████ 100% 1.0M 5 hour ██████████ 100% ↻ 12:40am weekly ██████████ 100% ↻ Wed 21 Oct 12:30pm',
 }
 const HEAVY_NARROW = {
   r1: 'haiku-4-5 ◉ xhigh ⏱ 12h 40m ⏳ 5m 100% $12.34 ⚡ 120 t/s',
-  r2: 'ctx ▰▰▰▰▰▰▰▰▰▰ 100% 1.0M 5h ▰▰▰▰▰▰▰▰▰▰ 100% ↻ 12:40am wk ▰▰▰▰▰▰▰▰▰▰ 100%',
+  r2: 'ctx ██████████ 100% 1.0M 5h ██████████ 100% ↻ 12:40am wk ██████████ 100%',
 }
 
 for (const surface of ['terminal', 'desktop'] as const) {

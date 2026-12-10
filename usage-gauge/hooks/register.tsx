@@ -486,13 +486,22 @@ function folderText(ui: Kit, key: string, f: FolderPart): RenderElement {
   )
 }
 
+/**
+ * The bar's cells: full block and light shade (U+2588, U+2591). Nearly every monospace font has them, and terminals such
+ * as Ghostty draw block elements themselves, so the cells meet into one bar. The parallelograms used before (▰ ▱,
+ * U+25B0/U+25B1) are in neither Fira Code nor Menlo: drawn from a fallback font, the empty cells came out as separate
+ * hollow boxes and the fill ran into them (2026-12-10).
+ */
+const FULL = '█'
+const EMPTY = '░'
+
 function meter(ui: Kit, key: string, label: string, l: Limit | undefined, reset: string | undefined): RenderElement {
   const { Text } = ui
   if (!l) {
     return (
       <Text key={key}>
         <Text dimColor>{`${label} `}</Text>
-        <Text dimColor>{'▱▱▱▱▱▱▱▱▱▱ –'}</Text>
+        <Text dimColor>{`${EMPTY.repeat(10)} –`}</Text>
       </Text>
     )
   }
@@ -501,8 +510,8 @@ function meter(ui: Kit, key: string, label: string, l: Limit | undefined, reset:
   return (
     <Text key={key}>
       <Text dimColor>{`${label} `}</Text>
-      <Text color={color}>{'▰'.repeat(on)}</Text>
-      <Text dimColor>{'▱'.repeat(off)}</Text>
+      <Text color={color}>{FULL.repeat(on)}</Text>
+      <Text dimColor>{EMPTY.repeat(off)}</Text>
       <Text bold color={color}>{` ${l.approx ? '~' : ''}${Math.round(l.pct)}%`}</Text>
       {l.tokens !== undefined && <Text>{` ${l.approx ? '~' : ''}${num(l.tokens)}`}</Text>}
       {reset && <Text dimColor>{` ↻ ${reset}`}</Text>}
@@ -727,11 +736,14 @@ export const register: Register = (on, options) => {
     const ctx: Limit | undefined = g.context ? { pct: contextPct(g.context, g.compactAt), approx: g.context.estimated, tokens: g.context.tokens } : undefined
     // No plan (an API key): the limit meters would stay empty for good, so row 2 is the context meter alone.
     const limits = !(g.noPlan && g.fiveHour === undefined && g.weekly === undefined)
+    // A plan with a weekly window and no 5-hour one (some Team and Enterprise seats): once a reply has reported the
+    // week without the 5 hours, that meter would stay a dash for good, so it goes. Before any reading both show.
+    const fiveHour = limits && !(g.weekly !== undefined && g.fiveHour === undefined)
     const row2 = (
       <Box key="ug-row2" flexWrap="wrap">
         {meter(ui, 'ug-ctx', isNarrow ? 'ctx' : 'context', ctx, undefined)}
-        {limits && <Text>{isNarrow ? '  ' : '     '}</Text>}
-        {limits && meter(ui, 'ug-5h', isNarrow ? '5h' : '5 hour', g.fiveHour, resetLabel(g.fiveHour?.resetsAt, t))}
+        {fiveHour && <Text>{isNarrow ? '  ' : '     '}</Text>}
+        {fiveHour && meter(ui, 'ug-5h', isNarrow ? '5h' : '5 hour', g.fiveHour, resetLabel(g.fiveHour?.resetsAt, t))}
         {limits && <Text>{isNarrow ? '  ' : '     '}</Text>}
         {limits && meter(ui, 'ug-wk', isNarrow ? 'wk' : 'weekly', g.weekly, isNarrow ? undefined : dateLabel(g.weekly?.resetsAt))}
       </Box>

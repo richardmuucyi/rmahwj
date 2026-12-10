@@ -107,7 +107,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     // The cache sits in the clock chip, after the session time: the request cached, and 2 s of the hour went on the reply
     // (rounded up, still 60m). 90k of the 100k input came from the cache: 90%.
     expect(r.r1).toBe('claude-opus-4-1-20250805 ● high ⏱ 1h 12m ⏳ 60m 90% $3.84 ⚡ 62 t/s')
-    expect(r.r2).toBe('context ▰▰▰▰▱▱▱▱▱▱ 42% 84k 5 hour ▰▰▰▰▰▰▰▱▱▱ 71% ↻ 2:40pm weekly ▰▱▱▱▱▱▱▱▱▱ 18% ↻ Mon 19 Oct 9am')
+    expect(r.r2).toBe('context ████░░░░░░ 42% 84k 5 hour ███████░░░ 71% ↻ 2:40pm weekly █░░░░░░░░░ 18% ↻ Mon 19 Oct 9am')
     // The engine's own hint line stays, beneath the rows.
     expect(r.own).toBeDefined()
 
@@ -115,9 +115,9 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await coloured($, surface, 'ug-row1')).toEqual([])
     // The meters use Claude Code's theme keys: its own bar fill below 70%, warning from 70%.
     expect(await coloured($, surface, 'ug-row2')).toEqual([
-      ['▰▰▰▰', FILL, false], [' 42%', FILL, true],
-      ['▰▰▰▰▰▰▰', 'warning', false], [' 71%', 'warning', true],
-      ['▰', FILL, false], [' 18%', FILL, true],
+      ['████', FILL, false], [' 42%', FILL, true],
+      ['███████', 'warning', false], [' 71%', 'warning', true],
+      ['█', FILL, false], [' 18%', FILL, true],
     ])
 
     // A limit at 90%+ fills its meter.
@@ -125,9 +125,9 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await clock.advance(15_000)
     r = await rows($, surface)
     // 94% fills nine cells: the bar is only full at 100%.
-    expect(r.r2).toBe('context ▰▰▰▰▱▱▱▱▱▱ 42% 84k 5 hour ▰▰▰▰▰▰▰▰▰▱ 94% ↻ 2:40pm weekly ▰▱▱▱▱▱▱▱▱▱ 18% ↻ Mon 19 Oct 9am')
+    expect(r.r2).toBe('context ████░░░░░░ 42% 84k 5 hour █████████░ 94% ↻ 2:40pm weekly █░░░░░░░░░ 18% ↻ Mon 19 Oct 9am')
     // ...and is drawn in the theme's error colour.
-    expect((await coloured($, surface, 'ug-row2'))[2]).toEqual(['▰▰▰▰▰▰▰▰▰', 'error', false])
+    expect((await coloured($, surface, 'ug-row2'))[2]).toEqual(['█████████', 'error', false])
   })
 
   test(`the context meter shows the tokens after the percent; none without a figure (${surface})`, async ($, on) => {
@@ -155,22 +155,22 @@ for (const surface of ['terminal', 'desktop'] as const) {
     }
 
     // The session board's old chip said "ctx 305K"; the gauge draws the same count, in its own style (305k).
-    expect(await meterAt(120)).toBe('context ▰▰▰▱▱▱▱▱▱▱ 31% 305k')
+    expect(await meterAt(120)).toBe('context ███░░░░░░░ 31% 305k')
     // A narrow pane: the short label, the count stays.
-    expect(await meterAt(60)).toBe('ctx ▰▰▰▱▱▱▱▱▱▱ 31% 305k')
+    expect(await meterAt(60)).toBe('ctx ███░░░░░░░ 31% 305k')
     // The count is plain text, not a colour of its own: only the bar and the percent are coloured.
     expect((await coloured($, surface, 'ug-row2')).map(c => c[0]).join('')).not.toContain('305k')
 
     await set({ tokens: 1_234_567, window: 2_000_000, percent: 62 })
-    expect(await meterAt(120)).toBe('context ▰▰▰▰▰▰▱▱▱▱ 62% 1.2M')
+    expect(await meterAt(120)).toBe('context ██████░░░░ 62% 1.2M')
     await set({ tokens: 3_000, window: 1_000_000, percent: 0 })
-    expect(await meterAt(120)).toBe('context ▱▱▱▱▱▱▱▱▱▱ 0% 3.0k')
+    expect(await meterAt(120)).toBe('context ░░░░░░░░░░ 0% 3.0k')
 
     // A percent with no token count: the percent alone. No figure at all: the dash.
     await set({ window: 200_000, percent: 40 })
-    expect(await meterAt(120)).toBe('context ▰▰▰▰▱▱▱▱▱▱ 40%')
+    expect(await meterAt(120)).toBe('context ████░░░░░░ 40%')
     await set({ window: 200_000 })
-    expect(await meterAt(120)).toBe('context ▱▱▱▱▱▱▱▱▱▱ –')
+    expect(await meterAt(120)).toBe('context ░░░░░░░░░░ –')
   })
 
   test(`meter colours change at 70% and 90%, and a real 0% keeps the fill colour (${surface})`, async ($, on) => {
@@ -210,7 +210,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await $.session.start({ cwd: '/home/me/vault', surface, isInteractive: true })
     const r = await rows($, surface)
     expect(r.r1).toBe('claude-sonnet-4-5-20250929 ◉ xhigh ⏱ 0m ⏳ –')
-    expect(r.r2).toBe('context ▱▱▱▱▱▱▱▱▱▱ – 5 hour ▱▱▱▱▱▱▱▱▱▱ – weekly ▱▱▱▱▱▱▱▱▱▱ –')
+    expect(r.r2).toBe('context ░░░░░░░░░░ – 5 hour ░░░░░░░░░░ – weekly ░░░░░░░░░░ –')
   })
 
   test(`chips: brand blue model, brand orange effort, dark text, one symbol per level (${surface})`, async ($, on) => {

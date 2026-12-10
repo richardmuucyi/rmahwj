@@ -50,9 +50,9 @@ const turn = ($: Engine, isAborted = false) =>
     usage: { model: MODEL, input_tokens: 1_000, output_tokens: 124, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
   } as never)
 
-const WAITING = 'context ▰▰▰▰▱▱▱▱▱▱ 42% 84k 5 hour ▱▱▱▱▱▱▱▱▱▱ – weekly ▱▱▱▱▱▱▱▱▱▱ –'
-const CONTEXT_ONLY = 'context ▰▰▰▰▱▱▱▱▱▱ 42% 84k'
-const WITH_PLAN = 'context ▰▰▰▰▱▱▱▱▱▱ 42% 84k 5 hour ▰▰▰▰▰▰▰▱▱▱ 71% ↻ 2:40pm weekly ▰▱▱▱▱▱▱▱▱▱ 18% ↻ Thu 29 Oct 9am'
+const WAITING = 'context ████░░░░░░ 42% 84k 5 hour ░░░░░░░░░░ – weekly ░░░░░░░░░░ –'
+const CONTEXT_ONLY = 'context ████░░░░░░ 42% 84k'
+const WITH_PLAN = 'context ████░░░░░░ 42% 84k 5 hour ███████░░░ 71% ↻ 2:40pm weekly █░░░░░░░░░ 18% ↻ Thu 29 Oct 9am'
 
 for (const surface of ['terminal', 'desktop'] as const) {
   test(`no plan: the limit meters wait for the first turn, then go (${surface})`, async ($, on) => {
@@ -63,7 +63,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await turn($)
     expect(await row2($, surface)).toBe(CONTEXT_ONLY)
     // Narrow, the same: the short label, and nothing after it.
-    expect(await row2($, surface, 80)).toBe('ctx ▰▰▰▰▱▱▱▱▱▱ 42% 84k')
+    expect(await row2($, surface, 80)).toBe('ctx ████░░░░░░ 42% 84k')
   })
 
   test(`no plan: a turn stopped before any reply hides nothing (${surface})`, async ($, on) => {
@@ -91,5 +91,20 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await $.session.start({ cwd: '/home/me/vault', surface, isInteractive: true })
     await turn($)
     expect(await row2($, surface)).toBe(WITH_PLAN)
+  })
+
+  test(`a plan with a weekly window only: the 5-hour meter goes once the week is reported (${surface})`, async ($, on) => {
+    const clock = mock.clock(on, { now: START })
+    const setLimits = bottom(on, [])
+    await $.session.start({ cwd: '/home/me/vault', surface, isInteractive: true })
+    // Before any reading, both wait with a dash.
+    expect(await row2($, surface)).toBe(WAITING)
+    setLimits([{ kind: 'seven_day', percentUsed: 46, resetsAt: '2026-10-29T09:00:00' }])
+    await clock.advance(15_000)
+    const WEEK_ONLY = 'context ████░░░░░░ 42% 84k weekly ████░░░░░░ 46% ↻ Thu 29 Oct 9am'
+    expect(await row2($, surface)).toBe(WEEK_ONLY)
+    await turn($)
+    expect(await row2($, surface)).toBe(WEEK_ONLY)
+    expect(await row2($, surface, 80)).toBe('ctx ████░░░░░░ 42% 84k wk ████░░░░░░ 46%')
   })
 }
