@@ -1,0 +1,8 @@
+# VISUAL CONTROL -- must raise edge-through-card.
+# In a grid, d2 draws an edge straight from cell to cell, so a -> c runs through b,
+# which it does not connect: a reader sees a line that seems to touch b.
+grid-columns: 3
+a: Service A
+b: Service B
+c: Service C
+a -> c: skips B

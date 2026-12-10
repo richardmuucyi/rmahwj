@@ -1,0 +1,12 @@
+# VISUAL CONTROL -- must raise edge-over-edge.
+# In a grid, d2 draws an edge straight from cell centre to cell centre, so a -> c starts
+# along exactly the path of a -> b: for the width of the gap the two are one line. On a
+# real diagram (Merge Guardian 17) an invisible spacer did the same to two dagre lines,
+# and every other check passed it. a -> c also runs through b (edge-through-card).
+grid-columns: 3
+grid-gap: 240
+a: Service A
+b: Service B
+c: Service C
+a -> b
+a -> c

@@ -1,0 +1,11 @@
+# VISUAL CONTROL -- must raise edge-over-label.
+# A line entering a container from above runs through the container's own label at
+# top centre. The geometry checks passed diagrams like this; only looking caught it.
+direction: down
+caller: Caller
+zone: Production project · runs main {
+  gateway: Gateway
+  server: Server
+  gateway -> server
+}
+caller -> zone.gateway: request

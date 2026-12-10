@@ -1,0 +1,13 @@
+# VISUAL CONTROL -- must not raise edge-over-edge.
+# Two lines crossing at a shallow angle (about 12 degrees here: a wide, flat grid) stay
+# within 4 px of each other for about 40 px, the longest an ordinary crossing does.
+# OVERLAP_RUN (60 px) must stay above that; at a steep angle the stretch is under 10 px.
+grid-columns: 2
+horizontal-gap: 600
+vertical-gap: 20
+a: Service A
+b: Service B
+c: Service C
+d: Service D
+a -> d
+b -> c

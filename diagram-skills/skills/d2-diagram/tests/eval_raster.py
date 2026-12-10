@@ -24,6 +24,13 @@ the default regresses, because the browser would pick light anyway. So one more 
 does not depend on the machine: pinning the dual-theme SVG must leave no
 prefers-color-scheme query for any OS to answer.
 
+One more case checks the PNG keeps the SVG's whole height. `raster/bottom-bar.svg`
+(1200 x 400) has a blue bar in its top 10 px and a red bar in its bottom 10 px. Headless
+Chromium's page area is shorter than `--window-size`, so a window as tall as the SVG
+gave a PNG of the right size with its bottom ~88 px blank: the red bar was gone, and on
+a diagram rendered with `d2 --pad 40` so were the key and the caption. Both bars must
+be in the PNG at --scale 1 and --scale 2.
+
 Usage:
     python tests/eval_raster.py
     python tests/eval_raster.py --verbose
@@ -120,6 +127,27 @@ def main() -> int:
     print("%-5s %-34s replaced=%d left=%d" % ("OK" if ok else "WRONG",
                                              "no query left for the OS", n, left))
 
+    # The PNG must keep the SVG's whole height: the bottom bar is the case that failed.
+    for scale in (1, 2):
+        case_dir = OUT / ("bottom-bar-x%d" % scale)
+        proc = subprocess.run([sys.executable, str(SCRIPTS / "rasterize.py"),
+                               str(FIXTURES / "bottom-bar.svg"), "--scale", str(scale),
+                               "--out-dir", str(case_dir)], capture_output=True, text=True)
+        png = case_dir / "bottom-bar.png"
+        if proc.returncode != 0 or not png.is_file():
+            got = "NO PNG"
+        else:
+            img = Image.open(png).convert("RGB")
+            w, h = img.size
+            top, bottom = img.getpixel((w // 2, 2 * scale)), img.getpixel((w // 2, h - 3 * scale))
+            got = "%dx%d top=%s bottom=%s" % (w, h, top, bottom)
+            ok = (w, h) == (1200 * scale, 400 * scale) and top == (0, 0, 255) and bottom == (255, 0, 0)
+        ok = proc.returncode == 0 and png.is_file() and ok
+        bad += not ok
+        print("%-5s %-34s %s" % ("OK" if ok else "WRONG", "bottom bar kept at --scale %d" % scale, got))
+        if args.verbose or not ok:
+            print("        %s" % (proc.stdout + proc.stderr).strip().replace("\n", "\n        "))
+
     for name, svg in svgs.items():
         if hashlib.sha256(svg.read_bytes()).hexdigest() != before[name]:
             bad += 1
@@ -131,9 +159,9 @@ def main() -> int:
 
     print()
     if bad:
-        print("%d check(s) behaved unexpectedly -- the colour scheme is not pinned" % bad)
+        print("%d check(s) behaved unexpectedly -- see the WRONG lines above" % bad)
         return 1
-    print("all colour-scheme controls behaved as expected")
+    print("all raster controls behaved as expected")
     return 0
 
 

@@ -89,6 +89,8 @@ def main() -> int:
         # Only unexpected CRITICALs fail the clean fixture; a WARN is advisory.
         crit = sorted({f["check"] for f in report["findings"] if f["severity"] == "CRITICAL"})
         extra = [c for c in crit if c not in want]
+        # A WARN named in must_not_raise counts too: the lifeline control needs it.
+        extra += [c for c in spec.get("must_not_raise", []) if c in raised and c not in extra]
 
         if missing or extra:
             ok = False

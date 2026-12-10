@@ -108,7 +108,24 @@ PROBE = r"""() => {
     return {kind: 'shape', cls: g.getAttribute('class').split(' ')[0], box: box(outline)};
   }).filter(s => s && s.box && s.box.w > 0);
 
-  return JSON.stringify({root, vb, texts, images, fos, shapes,
+  // Every connection, as points sampled along its path in the same client space as the
+  // boxes above (getScreenCTM maps the path's user space to it). Used to find a line
+  // drawn through a card it does not connect, or across a label that is not its own.
+  const edges = [...svg.querySelectorAll('path.connection')].map(p => {
+    let L = 0; try { L = p.getTotalLength(); } catch (e) { return null; }
+    const m = p.getScreenCTM(); if (!L || !m) return null;
+    // An invisible placement edge (`style.opacity: 0`, which d2 writes on the edge's
+    // group) is drawn by nobody; layouts use it on purpose, so it crosses nothing.
+    for (let el = p; el && el !== svg; el = el.parentElement)
+      if (parseFloat(getComputedStyle(el).opacity) === 0) return null;
+    const g = p.closest('g[class]'); const n = Math.max(2, Math.ceil(L / 6)); const pts = [];
+    for (let i = 0; i <= n; i++) { const q = p.getPointAtLength(L * i / n);
+      const s = svg.createSVGPoint(); s.x = q.x; s.y = q.y; const r = s.matrixTransform(m);
+      pts.push([Math.round(r.x * 10) / 10, Math.round(r.y * 10) / 10]); }
+    return {owner: g ? g.getAttribute('class') : null, pts};
+  }).filter(Boolean);
+
+  return JSON.stringify({root, vb, texts, images, fos, shapes, edges,
                          counts: {text: texts.length, image: images.length,
                                   fo: fos.length, shape: shapes.length}});
 }"""
@@ -221,6 +238,121 @@ def contains(outer, inner, slop=SLOP):
             and inner["y"] + inner["h"] <= outer["y"] + outer["h"] + slop)
 
 
+def _is_lifeline(owner):
+    """A sequence-diagram lifeline: d2 names its group, in base64, `(actor -- )[n]`,
+    an edge with no target. Lifelines cross every message label by design."""
+    import base64
+    cls = (owner or "").split(" ")[0]
+    try:
+        name = base64.b64decode(cls + "=" * (-len(cls) % 4)).decode("utf-8")
+    except Exception:
+        return False
+    return bool(re.search(r" -- \)\[\d+\]$", name))
+
+
+def _inside(pt, b, inset):
+    return (b["x"] + inset < pt[0] < b["x"] + b["w"] - inset
+            and b["y"] + inset < pt[1] < b["y"] + b["h"] - inset)
+
+
+def edge_crossings(texts, shapes, edges):
+    """(check, detail) for each line through a card it does not connect, or over a label.
+
+    A card is a shape that holds no other shape; a container (zone, boundary, group) is
+    allowed to have lines through it. A line's own end cards are the ones within 20 px of
+    its first or last point. Its own label is the text in the same classed group.
+    """
+    boxes = [s["box"] for s in shapes]
+    cards = [b for b in boxes
+             if not any(o is not b and contains(b, o) and o["w"] * o["h"] < b["w"] * b["h"]
+                        for o in boxes)]
+
+    def name(b):
+        inner = [t["content"] for t in texts if contains(b, t["box"])]
+        return inner[0] if inner else "a %.0fx%.0f shape" % (b["w"], b["h"])
+
+    def near(pt, b, pad=20):
+        return (b["x"] - pad <= pt[0] <= b["x"] + b["w"] + pad
+                and b["y"] - pad <= pt[1] <= b["y"] + b["h"] + pad)
+
+    loose = [t for t in texts if not any(contains(c, t["box"]) for c in cards)]
+    found = []
+    for e in edges:
+        pts = e["pts"]
+        if len(pts) < 2 or _is_lifeline(e.get("owner")):
+            continue
+        start, end = pts[0], pts[-1]
+        label = next((t["content"] for t in texts if t.get("owner") == e.get("owner")), None)
+        what = "the line %s" % ("labelled %r" % label if label else "from (%.0f, %.0f)" % tuple(start))
+        for c in cards:
+            if near(start, c) or near(end, c):
+                continue
+            if sum(_inside(pt, c, 6) for pt in pts) >= 2:
+                found.append(("edge-through-card",
+                              "%s runs through %r, which it does not connect -- reorder "
+                              "declarations or add an invisible placement edge"
+                              % (what, name(c))))
+        for t in loose:
+            if t.get("owner") and t.get("owner") == e.get("owner"):
+                continue
+            if any(_inside(pt, t["box"], 1) for pt in pts):
+                found.append(("edge-over-label",
+                              "%s crosses the label %r -- move the label (label.near) "
+                              "or the line" % (what, t["content"])))
+    found += edges_overlapping(edges, texts)
+    return found
+
+
+# Two lines closer than OVERLAP_GAP px for at least OVERLAP_RUN px of one of them are drawn
+# as one line. Two lines crossing at an angle are that close for only ~10 px, which is what
+# the run length tells apart (tests/visual/crossing-clean.d2).
+OVERLAP_GAP = 4.0
+OVERLAP_RUN = 60.0
+
+
+def edges_overlapping(edges, texts):
+    """(check, detail) for each pair of visible lines that run on top of each other.
+
+    Found on Merge Guardian diagram 17 (2026-12-10): an invisible spacer laid the thick
+    API clients -> Telegram line over the dashed API clients -> Slack line for ~300 px,
+    and every other check passed it. A reader cannot tell which line goes where.
+    """
+    import math
+
+    def label_of(e):
+        return next((t["content"] for t in texts if t.get("owner") == e.get("owner")), None)
+
+    def name(e):
+        lab = label_of(e)
+        return "labelled %r" % lab if lab else "from (%.0f, %.0f)" % tuple(e["pts"][0])
+
+    def dist(p, q):
+        return math.hypot(p[0] - q[0], p[1] - q[1])
+
+    live = [e for e in edges if len(e["pts"]) >= 2 and not _is_lifeline(e.get("owner"))]
+    found = []
+    for i in range(len(live)):
+        for j in range(i + 1, len(live)):
+            a, b = live[i], live[j]
+            run = best = 0.0
+            prev = None
+            for p in a["pts"]:
+                close = min(dist(p, q) for q in b["pts"]) <= OVERLAP_GAP
+                if close and prev is not None:
+                    run += dist(p, prev)
+                    best = max(best, run)
+                elif not close:
+                    run = 0.0
+                prev = p if close else None
+            if best >= OVERLAP_RUN:
+                found.append(("edge-over-edge",
+                              "the line %s and the line %s run on top of each other for "
+                              "%.0f px -- a reader cannot tell them apart; move one "
+                              "(declaration order, an invisible placement edge)"
+                              % (name(a), name(b), best)))
+    return found
+
+
 def analyse(data: dict):
     """Turn geometry into findings. CRITICAL means a reader will see it and be misled."""
     findings = []
@@ -294,14 +426,23 @@ def analyse(data: dict):
                 "label %r extends past its shape -- D2 does not wrap text, so break it "
                 "with \\n" % t["content"])
 
-    # 6. Text too small to read once the diagram is scaled into a document.
+    # 6. A line drawn through a card it does not connect, or across a label not its own.
+    #    The geometry checks above all passed on diagrams whose lines ran through cards
+    #    and across zone labels; only looking at the PNG caught them, every time.
+    #    A line through a card reads as touching it, so that one is CRITICAL; a line over
+    #    a label is usually still readable, so WARN -- fix it or say so at delivery.
+    for check, detail in edge_crossings(texts, shapes, data.get("edges", [])):
+        add("CRITICAL" if check in ("edge-through-card", "edge-over-edge") else "WARN",
+            check, detail)
+
+    # 7. Text too small to read once the diagram is scaled into a document.
     tiny = [t for t in texts if t.get("size") and t["size"] < 9]
     if tiny:
         add("WARN", "tiny-text",
             "%d label(s) render below 9px and will be unreadable when scaled down"
             % len(tiny))
 
-    # 7. A canvas so lopsided that it will be shrunk to nothing in any document.
+    # 8. A canvas so lopsided that it will be shrunk to nothing in any document.
     if root.get("w") and root.get("h"):
         ratio = max(root["w"], root["h"]) / max(1.0, min(root["w"], root["h"]))
         if ratio > 6:

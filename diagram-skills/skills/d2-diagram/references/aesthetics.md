@@ -128,6 +128,62 @@ Shortening the edge label fixes it too, but `label.near: top-left` keeps the wor
 generalises — apply it to every container in a top-down diagram, not just the one that
 collided *(all three fixes verified; top-left preferred for losing no information)*.
 
+When an edge enters the container through its top-left corner instead, top-left puts the
+label back in its path. Move it below the container with `label.near:
+outside-bottom-center` (or `outside-bottom-left`), and leave a comment saying why, so the
+next edit does not move it back.
+
+### Placing one node after another under dagre
+
+Under dagre, neither the order of declarations nor a per-container `direction` places a
+node (the latter is TALA-only, see `cli.md`), and wrapping two nodes in a grid container
+makes the grid one fixed block that edges route around badly. To put `b` after `a` in
+rank order (below it in `direction: down`, beside it in `right`), add an invisible edge:
+
+```d2
+# invisible: puts Slack beside Telegram; without it Slack's line ran through the Telegram card
+telegram -> slack: { style.opacity: 0 }
+```
+
+It changes the layout and draws nothing. Always comment it: an unexplained invisible edge
+looks like a mistake and gets deleted.
+
+### When a line runs across another line's label
+
+`visual_review.py` reports it as `edge-over-label`. It happens most where several lines run
+into one card: their labels sit at the middle of each line, and the lines meet before
+the labels are clear of each other. Under dagre, `label.near` on an edge changes nothing
+(measured: the label lands in the same place for every value), and reordering the edges or
+the cards does not stop one line crossing another's label. Two things work:
+
+1. **An invisible spacer on one line's path**, so that line arrives from another angle:
+
+   ```d2
+   # spacer: without it the webhook line crossed the pipeline lines and their labels
+   gap: "" { style.opacity: 0; width: 200; height: 40 }
+   hook -> gap: { style.opacity: 0 }
+   gap -> app: { style.opacity: 0 }
+   hook -> app: "POST /gitlab-webhook"
+   ```
+
+2. **The label's words moved onto the source card**, when two lines always run side by
+   side into the same card: drop the label from one line and put its words in that card's
+   subtitle. The claim stays in the picture, which is what a restyle must keep.
+
+A spacer adds a rank, which can pull unrelated lines together: on one diagram it laid two
+lines on top of each other for 450 px. Re-run `visual_review.py` (it reports that as
+`edge-over-edge`) and look at the PNG after adding one. Comment both kinds of change, so the
+next edit does not undo them.
+
+### Make the main path louder than everything else
+
+A diagram usually exists to show one path (a request in, an approval out). Draw that path
+at 3–4 px in the primary colour with bold labels, and every other edge at 1 px in a muted
+grey with normal labels; a second accent (amber, say) at the same width marks a main-path
+step that needs attention. At 5 px and above, arrowheads become wedges and two main-path
+edges running side by side merge into one band. Keep the widths in one class file the
+diagrams import, so one edit changes them all, and give the main path its own legend line.
+
 
 ## Use an icon for actors, not `shape: person`
 

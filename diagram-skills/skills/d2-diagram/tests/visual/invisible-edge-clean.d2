@@ -1,0 +1,8 @@
+# VISUAL CONTROL -- must raise neither crossing check.
+# The same grid as edge-through-card, but the edge is invisible (`style.opacity: 0`),
+# the placement trick layouts use on purpose. Nobody sees it, so it crosses nothing.
+grid-columns: 3
+a: Service A
+b: Service B
+c: Service C
+a -> c: { style.opacity: 0 }

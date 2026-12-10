@@ -121,6 +121,9 @@ authoring**, because this is the last moment when changing direction is free:
     (`icon: ./library-crest.svg`): it cannot 403
     and needs no network at render time. Much of `icons.terrastruct.com` returns 403, and
     a dead URL renders as a silently missing icon — verify with `--check-icons` first.
+    **When CLAUDE.md, AGENTS.md or the user names an icon source, take every icon from it,
+    actors included**, instead of `assets/icons/`. Never draw a stand-in and present it as
+    coming from that source; if the source has no icon for something, say so and ask.
 
 Keep the proposal proportional. One line for something trivial; the full block when the
 genre is arguable, the theme matters, or there are vectors genuinely worth adding. Do not
@@ -148,6 +151,11 @@ container view needed 18–19 and an annotated review diagram needed ~20.
 The failure this prevents is real: a label that names a capability the product does not
 have, while a sibling diagram in the same set states the opposite correctly.
 
+**Restyling or replacing a diagram keeps its claims.** Copy the old `# SOURCE:` block word
+for word before changing anything, then add only lines you have checked against the cited
+file. A restyle changes how the diagram looks, not what it claims; a new file written from
+memory drops sources and invents line numbers, and both still compile.
+
 #### Diagramming a system you did not build
 
 When the subject is someone else's system (an engineering blog, a talk, a docs page), read
@@ -172,7 +180,8 @@ customer: Returning Customer {
 }
 ```
 
-Four actors ship in `assets/icons/people/` — `actor-outline.svg` (default),
+If the project names an icon pack (stage 2, *Vector assets*), take the actor icon from that
+pack. Otherwise, four actors ship in `assets/icons/people/` — `actor-outline.svg` (default),
 `actor-solid.svg`, `actor-figure.svg`, `actor-cap.svg` (a figure in a cap) for a second role. Copy the one
 you need next to the `.d2`; `icon:` resolves relative to the source file, and the render
 inlines it as a `data:` URI so the exported SVG stays self-contained.
@@ -258,8 +267,12 @@ This drives **playwright-cli** as the skill's eye. It is not taking a screenshot
 convenience — it measures the diagram's **live geometry** with `getBBox()`, which is the
 only way these defects can be detected at all, because none of them exist until something
 lays the file out. It reports content outside the canvas, a Markdown block clipped, an icon
-drawn over its own label, colliding labels, labels overflowing their shape, unreadable
-text, and a runaway aspect ratio. Exit 1 on any CRITICAL.
+drawn over its own label, a line drawn through a card it does not connect (CRITICAL), two
+lines running on top of each other (CRITICAL; a layout trick such as an invisible spacer can
+cause it), a line across a label that is not its own (zone and boundary labels included),
+colliding labels,
+labels overflowing their shape, unreadable text, and a runaway aspect ratio. Exit 1 on any
+CRITICAL. Fix every WARN, or name it at delivery as a known imperfection.
 
 It always writes a PNG, and **you must open it.** The tool measures geometry; it cannot
 judge balance, reading order, or whether the diagram answers the question that was asked.
@@ -395,7 +408,7 @@ replacing any of them with a one-liner.
 | `scripts/advise.py` | stages 1–2: propose type, layout, themes, vectors | themes read live from the binary; a local logo folder (`--icons-dir`); the hosted-icon 403 problem |
 | `scripts/render.py` | stage 4: compile, `--check` the inventory | exit status lost to pipes; multi-board writing a directory; d2 not on PATH; **relative imports resolving against the cwd** |
 | `scripts/visual_review.py` | stage 5: measure geometry in a browser | blocked `file:`; the false `goto` timeout; the npm `.cmd` shim; single-line JS |
-| `scripts/rasterize.py` | PNG with colour-scheme control (d2's own raster export failed on v0.7.1) | natural-size wrapping so the browser cannot scale-to-fit |
+| `scripts/rasterize.py` | PNG with colour-scheme control (d2's own raster export failed on v0.7.1) | natural-size wrapping so the browser cannot scale-to-fit; a taller window cut back to the SVG's height, because headless Chromium's page is ~88 px shorter than `--window-size` and the PNG's bottom came out blank |
 | `scripts/quality.py` | scores a `.d2` against eleven criteria — label length, canvas, style centralisation, title, **legend honesty**, container labels louder than their nodes | that relative imports resolve against the cwd, so it compiles from the source's own directory |
 | `scripts/from_mermaid.py` | mechanical mermaid → D2 conversion | the `alt`/`else` rule that decides whether the conversion is a win at all |
 | `scripts/gallery.py` | renders every genre in `tests/all-types/` light and dark, checks each PNG's corner, writes contact sheets | that a change can break one genre while the one you looked at stays fine; a source with no dark theme gives a light "dark" PNG |

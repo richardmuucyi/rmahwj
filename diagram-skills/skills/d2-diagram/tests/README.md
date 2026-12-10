@@ -123,6 +123,8 @@ with `shape: bogus_shape`. Both must be named in the gallery's `FAIL` lines.
 ## Test layers
 
 Eleven layers, each with its own controls. Run them after changing any script or reference.
+`eval_raster.py`, `eval_gallery.py` and `scripts/gallery.py` read pixels with Pillow; without
+it installed, run them as `uv run --with pillow python tests/eval_raster.py`.
 
 ```bash
 python tests/run_harness.py     # 13 cases: the 0-10 ladder + 2 negative controls
@@ -145,9 +147,11 @@ renders on the right ground; only looking proves its labels can be read.
 Nine of the eleven layers carry a case designed to **fail**, because a suite where nothing
 can fail is not testing anything: `run_harness.py`'s `_neg-01`/`_neg-02` (a diagram that
 must not compile, and one that compiles while drawing the wrong graph), `eval_visual.py`'s
-clipped-heading and icon-over-label fixtures, `eval_quality.py`'s lying-legend
+clipped-heading, icon-over-label, edge-over-label, edge-through-card and edge-over-edge
+fixtures (with `sequence-clean`, `invisible-edge-clean` and `crossing-clean`, which must stay
+quiet), `eval_quality.py`'s lying-legend
 fixtures, `eval_raster.py`'s light-only SVG, which `--color-scheme dark` must leave
-light, `eval_aesthetics.py`'s old-block fixture, the class block in its older form
+light, and its bottom-bar SVG, whose last 10 px must survive in the PNG, `eval_aesthetics.py`'s old-block fixture, the class block in its older form
 (a `shape: person` actor and greys below the contrast floor), and `eval_gallery.py`'s control corpus (a light-only copy of a sample and a
 source that must not compile, both of which the gallery must name), and `eval_layouts.py`'s
 plain diagram, which ELK does move, so it must never be told "no effect", and `eval_drawio.py`'s
@@ -159,3 +163,8 @@ fail, and `eval_reviewer.py` checks that both fixtures still render and the temp
 carries every placeholder, plus a structural assertion that `seeded.d2` keeps its clerk
 nested and `clean.d2` keeps it out. If one of the seven turns green when it should be red,
 the check has quietly stopped checking.
+
+Before adding a control, break the check it guards in a copy of the skill (comment out the
+test, or set its threshold to an extreme) and watch the control go red. A control that
+passes both ways tests nothing: a fan-out control and a steep-angle crossing control both
+passed with their check switched off, and were replaced.

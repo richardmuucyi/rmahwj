@@ -1,0 +1,11 @@
+# VISUAL CONTROL -- must raise NOTHING.
+# Every message label sits across the lifelines between its two actors by design.
+# d2 draws a lifeline as an edge with no target, `(actor -- )[n]`; a check that
+# forgot to skip them flagged every message in every sequence diagram.
+shape: sequence_diagram
+a: Client
+b: Gateway
+c: Server
+a -> c: request through the gateway
+c -> b: check
+b -> a: response

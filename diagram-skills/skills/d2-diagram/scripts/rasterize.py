@@ -12,6 +12,13 @@ rasteriser (rsvg-convert, Inkscape, cairosvg) silently drops those blocks.
 The SVG is wrapped in a minimal HTML page at its natural pixel size before shooting, so
 the browser cannot scale-to-fit and surprise you with a soft or cropped image.
 
+The window is opened TALLER than the SVG and the PNG is then cut back to the SVG's
+height. In `--headless=new`, `--window-size` sets the outer window and the page area is
+about 88 CSS px shorter, while the screenshot keeps the window's size: a window exactly
+as tall as the SVG gave a PNG of the right size whose bottom ~88 px were blank. d2's
+default 100 px padding hid that; with `--pad 40` it cut off a diagram's key and caption.
+tests/test_rasterize_bottom.py checks a bar in an SVG's bottom 10 px survives.
+
 An SVG rendered with --dark-theme (or `dark-theme-id`) carries BOTH colour sets, the
 dark one behind `@media (prefers-color-scheme:dark)`, and a browser answers that query
 from the operating system. On a machine in dark mode, a PNG meant for a light document
@@ -38,7 +45,9 @@ import re
 import shutil
 import subprocess
 import sys
+import struct
 import tempfile
+import zlib
 from pathlib import Path
 
 BROWSERS = [
@@ -76,6 +85,55 @@ def find_browser() -> str:
         "No Chromium-based browser found. Install Chrome or Edge, or pass one on PATH.\n"
         "A pure SVG rasteriser is NOT a substitute -- it drops D2's Markdown blocks."
     )
+
+
+# Window height added below the SVG, in CSS px. Must exceed the window chrome that
+# --headless=new takes off the page area (about 88 px when measured).
+WINDOW_SLACK = 400
+
+
+def png_size(png: Path) -> tuple[int, int]:
+    """Width and height from a PNG's IHDR chunk."""
+    head = png.read_bytes()[:24]
+    return struct.unpack(">II", head[16:24])
+
+
+def crop_png_height(png: Path, height: int) -> None:
+    """Keep the top `height` rows of a non-interlaced PNG; no image library needed.
+
+    Each scanline's filter reads only the row above it, so dropping trailing rows of
+    the decompressed data leaves the kept rows valid; only IHDR and IDAT are rewritten.
+    """
+    data = png.read_bytes()
+    pos, chunks = 8, []
+    while pos < len(data):
+        n = struct.unpack(">I", data[pos:pos + 4])[0]
+        chunks.append((data[pos + 4:pos + 8], data[pos + 8:pos + 8 + n]))
+        pos += 12 + n
+    ihdr = chunks[0][1]
+    width, old_h, depth, ctype, _, _, interlace = struct.unpack(">IIBBBBB", ihdr)
+    if height > old_h:
+        raise ValueError(f"screenshot is {old_h} px tall, shorter than the {height} px wanted")
+    if interlace:
+        raise ValueError("interlaced PNG; cannot cut rows without decoding")
+    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ctype]
+    row = 1 + (width * channels * depth + 7) // 8
+    raw = zlib.decompress(b"".join(c for t, c in chunks if t == b"IDAT"))[:row * height]
+
+    def chunk(kind: bytes, body: bytes) -> bytes:
+        return (struct.pack(">I", len(body)) + kind + body
+                + struct.pack(">I", zlib.crc32(kind + body) & 0xFFFFFFFF))
+
+    out = [data[:8], chunk(b"IHDR", ihdr[:4] + struct.pack(">I", height) + ihdr[8:])]
+    idat_done = False
+    for kind, body in chunks[1:]:
+        if kind == b"IDAT":
+            if not idat_done:
+                out.append(chunk(b"IDAT", zlib.compress(raw, 9)))
+                idat_done = True
+            continue
+        out.append(chunk(kind, body))
+    png.write_bytes(b"".join(out))
 
 
 def svg_size(path: Path) -> tuple[int, int]:
@@ -145,7 +203,7 @@ def main() -> int:
         cmd = [
             browser, "--headless=new", "--disable-gpu", "--hide-scrollbars",
             f"--force-device-scale-factor={args.scale}",
-            f"--window-size={w},{h}",
+            f"--window-size={w},{h + WINDOW_SLACK}",
             f"--screenshot={png}",
             wrapper.as_uri(),
         ]
@@ -166,7 +224,20 @@ def main() -> int:
             failures += 1
             continue
 
-        print(f"OK    {png.name}  {int(w*args.scale)}x{int(h*args.scale)} px  "
+        # Cut the slack rows off, then report the size the PNG really has.
+        want_w, want_h = round(w * args.scale), round(h * args.scale)
+        try:
+            crop_png_height(png, want_h)
+        except ValueError as e:
+            print(f"FAIL  {src.name}  ({e})")
+            failures += 1
+            continue
+        got_w, got_h = png_size(png)
+        if (got_w, got_h) != (want_w, want_h):
+            print(f"FAIL  {src.name}  PNG is {got_w}x{got_h}, expected {want_w}x{want_h}")
+            failures += 1
+            continue
+        print(f"OK    {png.name}  {got_w}x{got_h} px  "
               f"({png.stat().st_size:,} bytes)")
 
     return 1 if failures else 0
