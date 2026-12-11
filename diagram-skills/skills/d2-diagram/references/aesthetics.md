@@ -41,6 +41,25 @@ This is also why **theme `303` (C4) reads as the most designed stock theme** —
 only one that renders containers as transparent with a dashed border instead of a fill.
 Reach for it when you want a good default without hand-styling.
 
+### When two sibling containers must read as different things
+
+Environments side by side (production and UAT), or two trust zones, need telling apart at a
+glance; the same fill on both reads as one thing drawn twice. Give each its own **hue**, and
+judge its fill against the fill of the container it sits in, not against white: a pale tint
+of the same lightness as its parent disappears into it.
+
+Measured on the SG Translate deployment diagram (2026-12-11, d2 v0.10.1), with UAT inside a
+trust boundary filled `#eef4fa` and production in teal beside it:
+
+| UAT fill | Against the boundary fill | How it read |
+|---|---|---|
+| Amber `#fdf3dc` | 1.00:1 lightness, other hue | apart at a glance: the hue alone did it |
+| Purple, 10% tint `#f1ebf5` | 1.06:1, near hue | plain background; only the outline showed the zone |
+| Purple, 20% tint `#e3d8eb` | 1.24:1, near hue | a filled zone |
+
+So: change the hue first; when the hue is close to the parent's, deepen the tint until the
+fill reads as a fill, and look at the PNG to decide.
+
 ## Typography defaults are inverted
 
 Measured from the rendered SVG under theme 0 *(verified)*:

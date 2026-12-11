@@ -11,6 +11,14 @@ probing the DOM); and on Windows **`playwright-cli` is an npm `.cmd` shim** that
 playwright-cli wraps your JS in a single-quoted string, so it must be one line with no
 `//` comments.
 
+**Inside Claude Code's sandbox, `rasterize.py` cannot start Chrome.** It fails with "Failed
+to create a unique user data directory" or "Failed to create a ProcessSingleton for your
+profile directory". A profile folder under `$TMPDIR` (`--user-data-dir`) is not enough:
+Chrome is also refused its crash-report settings in `~/Library` and the folder for its
+single-instance socket (measured 2026-12-11). Run `rasterize.py` outside the sandbox from the
+first call. `visual_review.py` was run only outside it that day, so whether it starts inside
+is not known.
+
 ## 5b–5d. Inventory, ASCII, quality score, layout comparison
 
 **b. Check the inventory.** A mistyped label or a renamed reference silently *creates* a

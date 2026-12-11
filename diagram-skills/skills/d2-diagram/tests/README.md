@@ -169,3 +169,13 @@ Before adding a control, break the check it guards in a copy of the skill (comme
 test, or set its threshold to an extreme) and watch the control go red. A control that
 passes both ways tests nothing: a fan-out control and a steep-angle crossing control both
 passed with their check switched off, and were replaced.
+
+To build a control from a real diagram that showed a defect, make a pair: the diagram as it
+was (must raise the check) and as it was fixed (must not). Turn every card into a plain box
+of the same size, with no icons, classes or imports, so the fixture stands alone. Then remove
+one card or line at a time, keeping a removal only while the bad copy still shows the defect
+and the fixed copy stays clean; a guessed minimal version often loses the defect, because
+lines elsewhere decide where things sit (`visual/edge-crossing.d2` crossed only once a
+line far from the crossing was kept). Look at both renders, and say in the bad copy's header
+that its layout is fragile, so a control that turns green after a d2 upgrade is looked at
+before the check is changed.
