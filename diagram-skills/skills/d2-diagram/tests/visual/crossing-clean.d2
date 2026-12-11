@@ -1,4 +1,5 @@
-# VISUAL CONTROL -- must not raise edge-over-edge.
+# VISUAL CONTROL -- must not raise edge-over-edge, and must raise edge-crossing (a WARN):
+# it is a crossing, just not an overlap.
 # Two lines crossing at a shallow angle (about 12 degrees here: a wide, flat grid) stay
 # within 4 px of each other for about 40 px, the longest an ordinary crossing does.
 # OVERLAP_RUN (60 px) must stay above that; at a steep angle the stretch is under 10 px.

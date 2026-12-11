@@ -270,7 +270,8 @@ def _inside(pt, b, inset):
 
 
 def edge_crossings(texts, shapes, edges):
-    """(check, detail) for each line through a card it does not connect, or over a label.
+    """(check, detail) for each line through a card it does not connect, or over a label,
+    and for each pair of lines that overlap (edges_overlapping) or cross (edges_crossing).
 
     A card is a shape that holds no other shape; a container (zone, boundary, group) is
     allowed to have lines through it. A line's own end cards are the ones within 20 px of
@@ -314,6 +315,7 @@ def edge_crossings(texts, shapes, edges):
                               "%s crosses the label %r -- move the label (label.near) "
                               "or the line" % (what, t["content"])))
     found += edges_overlapping(edges, texts)
+    found += edges_crossing(edges, texts)
     return found
 
 
@@ -331,39 +333,115 @@ def edges_overlapping(edges, texts):
     API clients -> Telegram line over the dashed API clients -> Slack line for ~300 px,
     and every other check passed it. A reader cannot tell which line goes where.
     """
-    import math
-
-    def label_of(e):
-        return next((t["content"] for t in texts if t.get("owner") == e.get("owner")), None)
-
-    def name(e):
-        lab = label_of(e)
-        return "labelled %r" % lab if lab else "from (%.0f, %.0f)" % tuple(e["pts"][0])
-
-    def dist(p, q):
-        return math.hypot(p[0] - q[0], p[1] - q[1])
-
-    live = [e for e in edges if len(e["pts"]) >= 2 and not _is_lifeline(e.get("owner"))]
+    live = _live_edges(edges)
     found = []
     for i in range(len(live)):
         for j in range(i + 1, len(live)):
             a, b = live[i], live[j]
-            run = best = 0.0
-            prev = None
-            for p in a["pts"]:
-                close = min(dist(p, q) for q in b["pts"]) <= OVERLAP_GAP
-                if close and prev is not None:
-                    run += dist(p, prev)
-                    best = max(best, run)
-                elif not close:
-                    run = 0.0
-                prev = p if close else None
+            best = _overlap_run(a, b)
             if best >= OVERLAP_RUN:
                 found.append(("edge-over-edge",
                               "the line %s and the line %s run on top of each other for "
                               "%.0f px -- a reader cannot tell them apart; move one "
                               "(declaration order, an invisible placement edge)"
-                              % (name(a), name(b), best)))
+                              % (_edge_name(a, texts), _edge_name(b, texts), best)))
+    return found
+
+
+def _live_edges(edges):
+    return [e for e in edges if len(e["pts"]) >= 2 and not _is_lifeline(e.get("owner"))]
+
+
+def _dist(p, q):
+    import math
+    return math.hypot(p[0] - q[0], p[1] - q[1])
+
+
+def _overlap_run(a, b):
+    """The longest stretch of `a`, in px, that stays within OVERLAP_GAP of `b`."""
+    run = best = 0.0
+    prev = None
+    for p in a["pts"]:
+        close = min(_dist(p, q) for q in b["pts"]) <= OVERLAP_GAP
+        if close and prev is not None:
+            run += _dist(p, prev)
+            best = max(best, run)
+        elif not close:
+            run = 0.0
+        prev = p if close else None
+    return best
+
+
+def _edge_name(e, texts):
+    """The line's own label; failing that its d2 key, `(a -> b)[0]`, which d2 writes in
+    base64 as the group's class, HTML-escaped (`-&gt;`); failing that where it starts."""
+    import base64
+    import html
+    lab = next((t["content"] for t in texts if t.get("owner") == e.get("owner")), None)
+    if lab:
+        return "labelled %r" % lab
+    cls = (e.get("owner") or "").split(" ")[0]
+    try:
+        key = html.unescape(base64.b64decode(cls + "=" * (-len(cls) % 4)).decode("utf-8"))
+        if "->" in key or "<-" in key or "--" in key:
+            return key
+    except Exception:
+        pass
+    return "from (%.0f, %.0f)" % tuple(e["pts"][0])
+
+
+# A crossing closer than END_CLEAR px to an end of either line is where two lines meet at
+# a card they share, not a crossing a reader sees.
+END_CLEAR = 8.0
+
+
+def _segment_hit(a, b, c, d):
+    """Where segment a-b crosses segment c-d, or None (parallel segments never do)."""
+    rx, ry = b[0] - a[0], b[1] - a[1]
+    sx, sy = d[0] - c[0], d[1] - c[1]
+    den = rx * sy - ry * sx
+    if abs(den) < 1e-9:
+        return None
+    t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / den
+    u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / den
+    if 0 <= t <= 1 and 0 <= u <= 1:
+        return (a[0] + t * rx, a[1] + t * ry)
+    return None
+
+
+def edges_crossing(edges, texts):
+    """(check, detail) for each pair of visible lines that cross each other.
+
+    Found on the SG Translate deployment diagram (2026-12-11): the production and UAT
+    lines left the ingress card on the wrong sides and crossed just below it, although
+    declaring them the other way round drew them apart. Every other check passed it,
+    because a crossing at an angle is not an overlap (OVERLAP_RUN). A crossing is
+    sometimes the only way through (a line that has to reach a card walled in by other
+    lines), so this is a WARN: fix it by declaration order, or name it at delivery.
+    Pairs that already run on top of each other are left to edge-over-edge.
+    """
+    live = _live_edges(edges)
+    found = []
+    for i in range(len(live)):
+        for j in range(i + 1, len(live)):
+            a, b = live[i], live[j]
+            ends = (a["pts"][0], a["pts"][-1], b["pts"][0], b["pts"][-1])
+            hits = []
+            for p, q in zip(a["pts"], a["pts"][1:]):
+                for r, s in zip(b["pts"], b["pts"][1:]):
+                    x = _segment_hit(p, q, r, s)
+                    if x and min(_dist(x, e) for e in ends) > END_CLEAR:
+                        if not hits or _dist(x, hits[-1]) > END_CLEAR:
+                            hits.append(x)
+            if not hits or _overlap_run(a, b) >= OVERLAP_RUN:
+                continue
+            found.append(("edge-crossing",
+                          "the line %s crosses the line %s at (%.0f, %.0f)%s -- try "
+                          "declaring one of them earlier; if every order crosses, name it "
+                          "at delivery"
+                          % (_edge_name(a, texts), _edge_name(b, texts), hits[0][0],
+                             hits[0][1], "" if len(hits) == 1 else
+                             " and %d more place(s)" % (len(hits) - 1))))
     return found
 
 
@@ -444,7 +522,8 @@ def analyse(data: dict):
     #    The geometry checks above all passed on diagrams whose lines ran through cards
     #    and across zone labels; only looking at the PNG caught them, every time.
     #    A line through a card reads as touching it, so that one is CRITICAL; a line over
-    #    a label is usually still readable, so WARN -- fix it or say so at delivery.
+    #    a label, or two lines crossing at an angle, is usually still readable, so WARN --
+    #    fix it or say so at delivery.
     for check, detail in edge_crossings(texts, shapes, data.get("edges", [])):
         add("CRITICAL" if check in ("edge-through-card", "edge-over-edge") else "WARN",
             check, detail)

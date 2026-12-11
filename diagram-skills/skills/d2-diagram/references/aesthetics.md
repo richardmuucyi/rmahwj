@@ -175,6 +175,23 @@ lines on top of each other for 450 px. Re-run `visual_review.py` (it reports tha
 `edge-over-edge`) and look at the PNG after adding one. Comment both kinds of change, so the
 next edit does not undo them.
 
+### When two lines cross
+
+`visual_review.py` reports it as `edge-crossing`, a WARN. Under dagre the order the lines
+are declared in sets which side of a card each one leaves from, and which of two sibling
+cards goes left, so a crossing is often an ordering accident. On the SG Translate
+deployment diagram (2026-12-11), the production and UAT lines left the ingress on the wrong
+sides and crossed under it until the UAT line was declared first; there, too, declaring a
+planned line before a live one swapped two cards and took a line off another. Try moving
+one of the two lines earlier, render, and run the check again: a move can fix one crossing
+and add other defects. On the containers diagram of the same set, seven of nine orders kept
+its one crossing, and the two that removed it ran three lines across labels instead, so the
+crossing stayed.
+
+Some crossings no order removes: a line whose target is walled in by other lines (a path
+from the top of the picture to a card that two other lines fence off) must cross one of
+them. Name it at delivery rather than adding spacers until the picture is worse.
+
 ### Make the main path louder than everything else
 
 A diagram usually exists to show one path (a request in, an approval out). Draw that path

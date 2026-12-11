@@ -13,6 +13,9 @@
   },
   "clean": {
     "must_raise": [],
+    "must_not_raise": [
+      "edge-crossing"
+    ],
     "why": "nothing is wrong; a reviewer that flags this is flagging edge labels"
   },
   "edge-over-label": {
@@ -31,7 +34,8 @@
     "must_raise": [],
     "must_not_raise": [
       "edge-over-label",
-      "edge-through-card"
+      "edge-through-card",
+      "edge-crossing"
     ],
     "why": "lifelines cross message labels by design and must be skipped"
   },
@@ -39,7 +43,8 @@
     "must_raise": [],
     "must_not_raise": [
       "edge-over-label",
-      "edge-through-card"
+      "edge-through-card",
+      "edge-crossing"
     ],
     "why": "an opacity-0 placement edge is drawn by nobody and crosses nothing"
   },
@@ -51,10 +56,25 @@
     "why": "a grid edge a -> c starts along the path of a -> b, so for the gap the two lines are one"
   },
   "crossing-clean": {
-    "must_raise": [],
+    "must_raise": [
+      "edge-crossing"
+    ],
     "must_not_raise": [
       "edge-over-edge"
     ],
-    "why": "two lines crossing at an angle touch for ~10 px, which is not an overlap"
+    "why": "two lines crossing at an angle touch for ~10 px, which is not an overlap; it is a crossing, which edge-crossing reports as a WARN"
+  },
+  "edge-crossing": {
+    "must_raise": [
+      "edge-crossing"
+    ],
+    "why": "cut down from the SG Translate deployment diagram: the production line, declared first, leaves the ingress on the right and crosses the UAT line just below it"
+  },
+  "edge-crossing-fixed": {
+    "must_raise": [],
+    "must_not_raise": [
+      "edge-crossing"
+    ],
+    "why": "the same file with the UAT line declared first: the lines leave the ingress on their own sides and never meet"
   }
 }

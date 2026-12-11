@@ -1,0 +1,25 @@
+# VISUAL CONTROL -- must not raise edge-crossing.
+# edge-crossing.d2 with the UAT line declared before the production line, the fix made to
+# the SG Translate deployment diagram on 2026-12-11: the two lines now leave the ingress on
+# their own sides and do not meet. Guards against a check that reports every pair of lines
+# leaving one card. Verified by eye: no line crosses another.
+direction: down
+
+callers: "Callers" { label.near: outside-top-left }
+team: "Build and operate" { label.near: outside-top-left }
+
+govpaas: "GovPaaS (Northflank), Singapore · trust boundary" {
+  label.near: outside-bottom-left
+  ingress: "GovPaaS ingress" { width: 300; height: 84 }
+  prod: "Production project · runs main" { label.near: outside-top-left }
+  uat: "UAT project · runs staging" { label.near: outside-bottom-right }
+}
+
+ext: "External services" { label.near: outside-top-left }
+
+govpaas.ingress -> govpaas.uat.kong: "UAT API domain"
+edge -> govpaas.ingress
+govpaas.ingress -> govpaas.prod.kong: "production\nAPI domain"
+govpaas.secrets -> govpaas.prod.server
+team.ops -> govpaas.prod.mon: "operator access"
+team.gitlab -> govpaas: "container images,\ndeployed by the team"

@@ -1,0 +1,30 @@
+# VISUAL CONTROL -- must raise edge-crossing.
+# Cut down from the SG Translate deployment diagram as it was on 2026-12-11, where a person
+# noticed it: the production line is declared before the UAT line, and dagre starts them
+# from the ingress on the wrong sides, so they cross just below it although production is
+# on the left and UAT on the right. Every other check passed it. The rest of the original
+# was removed one card or line at a time, keeping a removal only while this file still
+# crossed and the fixed copy did not, so the layout is fragile: if a d2 upgrade turns this
+# control green, check by eye before touching the check. edge-crossing-fixed.d2 is the same
+# file with the UAT line first.
+# Verified by eye: the two lines visibly cross under the ingress.
+direction: down
+
+callers: "Callers" { label.near: outside-top-left }
+team: "Build and operate" { label.near: outside-top-left }
+
+govpaas: "GovPaaS (Northflank), Singapore · trust boundary" {
+  label.near: outside-bottom-left
+  ingress: "GovPaaS ingress" { width: 300; height: 84 }
+  prod: "Production project · runs main" { label.near: outside-top-left }
+  uat: "UAT project · runs staging" { label.near: outside-bottom-right }
+}
+
+ext: "External services" { label.near: outside-top-left }
+
+edge -> govpaas.ingress
+govpaas.ingress -> govpaas.prod.kong: "production\nAPI domain"
+govpaas.ingress -> govpaas.uat.kong: "UAT API domain"
+govpaas.secrets -> govpaas.prod.server
+team.ops -> govpaas.prod.mon: "operator access"
+team.gitlab -> govpaas: "container images,\ndeployed by the team"

@@ -270,6 +270,7 @@ lays the file out. It reports content outside the canvas, a Markdown block clipp
 drawn over its own label, a line drawn through a card it does not connect (CRITICAL), two
 lines running on top of each other (CRITICAL; a layout trick such as an invisible spacer can
 cause it), a line across a label that is not its own (zone and boundary labels included),
+two lines crossing (WARN: try another declaration order; some crossings no order removes),
 colliding labels,
 labels overflowing their shape, unreadable text, and a runaway aspect ratio. Exit 1 on any
 CRITICAL. Fix every WARN, or name it at delivery as a known imperfection.

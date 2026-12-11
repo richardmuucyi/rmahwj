@@ -147,9 +147,10 @@ renders on the right ground; only looking proves its labels can be read.
 Nine of the eleven layers carry a case designed to **fail**, because a suite where nothing
 can fail is not testing anything: `run_harness.py`'s `_neg-01`/`_neg-02` (a diagram that
 must not compile, and one that compiles while drawing the wrong graph), `eval_visual.py`'s
-clipped-heading, icon-over-label, edge-over-label, edge-through-card and edge-over-edge
-fixtures (with `sequence-clean`, `invisible-edge-clean` and `crossing-clean`, which must stay
-quiet), `eval_quality.py`'s lying-legend
+clipped-heading, icon-over-label, edge-over-label, edge-through-card, edge-over-edge and
+edge-crossing fixtures (with `sequence-clean`, `invisible-edge-clean` and `edge-crossing-fixed`,
+which must stay quiet, and `crossing-clean`, which must raise edge-crossing but not
+edge-over-edge), `eval_quality.py`'s lying-legend
 fixtures, `eval_raster.py`'s light-only SVG, which `--color-scheme dark` must leave
 light, and its bottom-bar SVG, whose last 10 px must survive in the PNG, `eval_aesthetics.py`'s old-block fixture, the class block in its older form
 (a `shape: person` actor and greys below the contrast floor), and `eval_gallery.py`'s control corpus (a light-only copy of a sample and a
