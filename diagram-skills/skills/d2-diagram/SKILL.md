@@ -68,6 +68,8 @@ top of its output. Every other mermaid type is converted by hand with the table 
 
 ### 1. Classify — propose the type before writing anything
 
+First write down the reader's question, or each of their questions, in their own words ("how does X work", "where does Y run", "how do they link"). Before delivering, check that the diagram answers every one; a diagram of the right kind that answers a narrower question is a miss.
+
 Script paths in this file are relative to this skill's folder.
 
 ```bash
@@ -146,6 +148,7 @@ Write a `# SOURCE:` block at the top of the `.d2` — one line per claim the dia
 makes that a reader could check.
 
 ```d2
+# SOURCE: code = <repo> <branch> at <commit>, read YYYY-MM-DD
 # SOURCE: 8 GB RAM = README.md:24
 # SOURCE: 5 regions = REGIONS, src/config.py:12
 # SOURCE-EXEMPT: Person A, Person B   (deliberate generics)
@@ -156,11 +159,18 @@ there is no lint here and deliberately so. Its value is that writing the sources
 drawing makes a false label harder to author, and it gives the stage 5e reviewer
 something concrete to check labels against.
 
+When a diagram describes code, pin it to the branch and commit you read, as in the first
+line above, so a check, or the next reader, can see when the cited files have changed.
+
 Expect **15–20 lines** on a system diagram. That number is measured, not estimated: a
 container view needed 18–19 and an annotated review diagram needed ~20.
 
 The failure this prevents is real: a label that names a capability the product does not
 have, while a sibling diagram in the same set states the opposite correctly.
+
+**A number from a test or a simulation is labelled as one on the diagram** ("test: 310 s wait"),
+with a `# NOT CLAIMED:` line for what it does not show. A reader takes a figure on a diagram as
+the system's own behaviour: an artificial 310 s wait read as "the step takes 310 s".
 
 **Restyling or replacing a diagram keeps its claims.** Copy the old `# SOURCE:` block word
 for word before changing anything, then add only lines you have checked against the cited
@@ -290,7 +300,8 @@ It always writes a PNG, and **you must open it.** The tool measures geometry; it
 judge balance, reading order, or whether the diagram answers the question that was asked.
 Every visual defect found while building this skill was caught by looking — a Markdown
 heading clipped in half, an icon sitting on its own label, a legend rendering as
-meaningless rectangles, a grid filled in the wrong direction.
+meaningless rectangles, a grid filled in the wrong direction. The PNG, `<name>.review.png`
+beside the SVG, is a working file: delete it after looking, or ignore `*.review.png` in the repo.
 
 The script already handles the playwright-cli traps on Windows (blocked `file:`, the false
 `goto` timeout, the npm `.cmd` shim, single-line JS); read `references/review.md` § 5a before
