@@ -1,0 +1,8 @@
+{
+  "name": "3d-skills",
+  "version": "0.1.0",
+  "description": "Two skills for 3D work: a realistic Blender still of a place, building or landscape, checked before its final render, and a Claude 3D Builds model turned into a Three.js web page.",
+  "author": {
+    "name": "Richard"
+  }
+}

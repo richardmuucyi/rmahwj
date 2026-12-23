@@ -6,6 +6,10 @@
   "description": "Richard's Claude Code mods, one folder per mod.",
   "plugins": [
     {
+      "name": "3d-skills",
+      "source": "./3d-skills"
+    },
+    {
       "name": "all-themes",
       "source": "./all-themes"
     },

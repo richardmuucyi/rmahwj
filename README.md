@@ -1,6 +1,6 @@
 # rmahwj
 
-Six small [Claude Code](https://claude.com/claude-code) mods, five by Richard Mah and one by Thariq Shihipar, plus six plugins of skills and one theme pack. A mod changes how Claude Code looks or behaves: a strip above the prompt, a panel, a slash command, a hook on your prompts. A skill is a set of steps and scripts Claude follows when your request fits it.
+Six small [Claude Code](https://claude.com/claude-code) mods, five by Richard Mah and one by Thariq Shihipar, plus seven plugins of skills and one theme pack. A mod changes how Claude Code looks or behaves: a strip above the prompt, a panel, a slash command, a hook on your prompts. A skill is a set of steps and scripts Claude follows when your request fits it.
 
 | Mod | What it does |
 |---|---|
@@ -13,6 +13,7 @@ Six small [Claude Code](https://claude.com/claude-code) mods, five by Richard Ma
 
 | Skills | What they do |
 |---|---|
+| [`3d-skills`](3d-skills) | Two skills: `blender-scene` makes a realistic Blender still of a real place and checks it before the final render, `3d-builds-to-web` turns a Claude 3D Builds model into a Three.js page. They need tools such as Blender or Node.js, and other skills; see its README. |
 | [`diagram-skills`](diagram-skills) | Three skills: `d2-diagram` draws D2 diagrams and checks the render, `mermaid-visual-review` reviews and polishes mermaid diagrams, `svg-smith` makes and repairs SVG logos, icons and badges. They need tools such as d2, Node.js or Python packages; see its README. |
 | [`html-artefact`](html-artefact) | One skill you call by name: `/html-artefact:html-artefact <job>` builds a single-file HTML page for a thinking job, such as a comparison, a plan, a code review, an editor or a status report, from 24 recipes, then audits it. |
 | [`prompt-enhancer`](prompt-enhancer) | Two skills you call by name: `/prompt-enhancer:enhance <request>` asks about the gaps that change the result and writes one deeper prompt (add `panel` for five experts, `grill` for a full interview), and `/prompt-enhancer:goal-draft <request>` drafts a `/goal` or `/loop`. |
@@ -48,9 +49,9 @@ Auto-update is off by default for marketplaces you did not create. Each mod has 
 
 A mod runs code inside your Claude Code session, with your permissions. Read a mod's `hooks/` folder before you install it. The code is plain TypeScript, with no build step and no network calls of its own.
 
-The skills in `diagram-skills`, `html-artefact` and `skill-authoring` run Python, Node.js and shell scripts, also with your permissions. Read a skill's `SKILL.md` and `scripts/` before you install it.
+The skills in `3d-skills`, `diagram-skills`, `html-artefact` and `skill-authoring` run Python, Node.js and shell scripts, also with your permissions. Read a skill's `SKILL.md` and `scripts/` before you install it.
 
-Developed and tested on Windows 11 with Claude Code 2.1.299. Not tried on macOS or Linux yet.
+Developed and tested on Windows 11 with Claude Code 2.1.299. Not tried on macOS or Linux yet, except `3d-skills`, which was developed on macOS.
 
 ## Tests
 
@@ -60,7 +61,7 @@ Each mod has a `tests/` folder (the `all-themes` pack has none: it has no hooks)
 claude plugin test <mod-folder>
 ```
 
-The tests import `claude-code/testing`, so they only run inside Claude Code. The skills' tests are plain Python; the READMEs of [`diagram-skills`](diagram-skills), [`html-artefact`](html-artefact), [`skill-authoring`](skill-authoring) and [`tutor`](tutor) list them.
+The tests import `claude-code/testing`, so they only run inside Claude Code. The skills' tests are plain scripts; the READMEs of [`3d-skills`](3d-skills), [`diagram-skills`](diagram-skills), [`html-artefact`](html-artefact), [`skill-authoring`](skill-authoring) and [`tutor`](tutor) list them.
 
 ## Licence
 
