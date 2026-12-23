@@ -1,0 +1,16 @@
+# VISUAL CONTROL -- must raise edge-through-card.
+# In a grid, d2 draws a diagonal edge straight from cell to cell, so a -> i runs through e,
+# which it does not connect: a reader sees a line that seems to touch e.
+# (On d2 v0.10 a plain a -> c in a one-row grid did this; v0.12 routes that line around b.)
+# Verified by eye on v0.12.0.
+grid-columns: 3
+a: Service A
+b: Service B
+c: Service C
+d: Service D
+e: Service E
+f: Service F
+g: Service G
+h: Service H
+i: Service I
+a -> i: skips E

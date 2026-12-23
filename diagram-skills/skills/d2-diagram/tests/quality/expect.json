@@ -1,0 +1,14 @@
+{
+  "legend-honest":        "PASS",
+  "legend-claims-unused": "FAIL",
+  "legend-missing-row":   "FAIL",
+  "no-legend":            {"9": "SKIP", "11": "SKIP"},
+  "hierarchy-inverted":         {"11": "WARN"},
+  "hierarchy-zoned":            {"11": "PASS"},
+  "hierarchy-wrapper-key":      {"11": ["WARN", "bare key"]},
+  "hierarchy-wrapper-labelled": {"11": "PASS"},
+  "hierarchy-wrapper-old-form": {"11": "PASS"},
+  "hierarchy-grid-blank":       {"11": "PASS"},
+  "sequence-prose":             {"4": ["PASS", "messages only"], "11": "SKIP"},
+  "sequence-word-in-comment":   {"4": "FAIL"}
+}

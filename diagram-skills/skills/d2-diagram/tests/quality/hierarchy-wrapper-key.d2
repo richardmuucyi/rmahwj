@@ -1,0 +1,9 @@
+# MUST WARN (criterion 11): a sequence wrapper with no label shows its KEY as a
+# 28px title -- "seq" printed over the diagram (genre gallery, 2026-10-18).
+seq: {
+  layout: sequence {numbered: false}
+  user: User
+  svc: Service
+  user -> svc: request
+  svc -> user: reply
+}

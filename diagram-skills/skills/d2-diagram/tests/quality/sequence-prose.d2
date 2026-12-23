@@ -1,0 +1,19 @@
+# MUST PASS criterion 4 and SKIP criterion 11. The messages are short. The group and branch
+# names and the note are sentences, which is what they are for. d2 sets their sizes, so none of
+# them is a container label to shrink.
+layout: sequence {numbered: false}
+user: User
+svc: Service
+user -> svc: sign in
+check: "The password the user typed is either right or wrong" {
+  shape: edge-group {
+    branched: true
+  }
+  yes: "The user typed the right password at the first try" {
+    svc -> user: welcome
+  }
+  no: "The user typed a password that the service does not know" {
+    svc -> user: try again
+    svc.why: "The answer never says which half of the pair was wrong" {shape: page}
+  }
+}

@@ -1,0 +1,16 @@
+# VISUAL CONTROL -- must raise neither crossing check.
+# The same grid as edge-through-card, but the edge is invisible (`style.opacity: 0`),
+# the placement trick layouts use on purpose. Nobody sees it, so it crosses nothing.
+# Keep the two grids the same: if d2 stops drawing a -> i through e, this control passes
+# whether or not the reviewer skips invisible edges, and tests nothing.
+grid-columns: 3
+a: Service A
+b: Service B
+c: Service C
+d: Service D
+e: Service E
+f: Service F
+g: Service G
+h: Service H
+i: Service I
+a -> i: { style.opacity: 0 }

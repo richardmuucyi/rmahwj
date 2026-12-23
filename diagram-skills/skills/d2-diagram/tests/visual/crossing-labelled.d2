@@ -1,0 +1,15 @@
+# VISUAL CONTROL -- must raise edge-crossing and nothing CRITICAL.
+# Two labelled lines that cross. Where lines cross, d2 draws one of them with a gap and puts
+# a white rect behind its label; the reviewer took that rect for a card and reported the line
+# as running through it (a real containers diagram, 2026-12-23).
+grid-rows: 2
+horizontal-gap: 400
+vertical-gap: 300
+a: Service A
+b: Service B
+c: Service C
+d: Service D
+e: Service E
+f: Service F
+a -> f: "metrics, traces"
+b -> d: "reads"

@@ -1,0 +1,9 @@
+# MUST PASS (criterion 11): the old form of hierarchy-wrapper-labelled. Files written before
+# d2 0.12 still say `shape: sequence_diagram`, so the scorer must keep recognising it.
+seq: "A click on a short link" {
+  shape: sequence_diagram
+  user: User
+  svc: Service
+  user -> svc: request
+  svc -> user: reply
+}

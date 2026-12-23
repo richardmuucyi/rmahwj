@@ -1,0 +1,61 @@
+{
+  "name": "rmahwj",
+  "owner": {
+    "name": "Richard"
+  },
+  "description": "Richard's Claude Code mods, one folder per mod.",
+  "plugins": [
+    {
+      "name": "all-themes",
+      "source": "./all-themes"
+    },
+    {
+      "name": "assumptions",
+      "source": "./assumptions"
+    },
+    {
+      "name": "diagram-skills",
+      "source": "./diagram-skills"
+    },
+    {
+      "name": "grammar-check",
+      "source": "./grammar-check"
+    },
+    {
+      "name": "html-artefact",
+      "source": "./html-artefact"
+    },
+    {
+      "name": "image-open",
+      "source": "./image-open"
+    },
+    {
+      "name": "next-steps",
+      "source": "./next-steps"
+    },
+    {
+      "name": "prompt-enhancer",
+      "source": "./prompt-enhancer"
+    },
+    {
+      "name": "say-it-naturally",
+      "source": "./say-it-naturally"
+    },
+    {
+      "name": "session-board",
+      "source": "./session-board"
+    },
+    {
+      "name": "skill-authoring",
+      "source": "./skill-authoring"
+    },
+    {
+      "name": "tutor",
+      "source": "./tutor"
+    },
+    {
+      "name": "usage-gauge",
+      "source": "./usage-gauge"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+# VISUAL CONTROL -- must raise edge-crossing.
+# Cut down from a real deployment diagram (2026-12-11; every name here is invented), where a
+# person noticed it: the production line is declared before the UAT line, and dagre starts them
+# from the ingress on the wrong sides, so they cross just below it although production is
+# on the left and UAT on the right. Every other check passed it. The rest of the original
+# was removed one card or line at a time, keeping a removal only while this file still
+# crossed and the fixed copy did not, so the layout is fragile: if a d2 upgrade turns this
+# control green, check by eye before touching the check. edge-crossing-fixed.d2 is the same
+# file with the UAT line first.
+# It also guards the label background d2 v0.12 draws behind a line's label: counted as a card,
+# it raised a false edge-through-card here.
+# Verified by eye: the two lines visibly cross under the ingress (again on v0.12.0).
+direction: down
+
+callers: "Callers" { label.near: outside-top-left }
+team: "Build and operate" { label.near: outside-top-left }
+
+shopcloud: "ShopCloud (Riverhost), Rotterdam · trust boundary" {
+  label.near: outside-bottom-left
+  ingress: "ShopCloud ingress" { width: 300; height: 84 }
+  prod: "Production project · runs main" { label.near: outside-top-left }
+  uat: "UAT project · runs staging" { label.near: outside-bottom-right }
+}
+
+ext: "External services" { label.near: outside-top-left }
+
+edge -> shopcloud.ingress
+shopcloud.ingress -> shopcloud.prod.gate: "production\nAPI domain"
+shopcloud.ingress -> shopcloud.uat.gate: "UAT API domain"
+shopcloud.secrets -> shopcloud.prod.server
+team.ops -> shopcloud.prod.mon: "operator access"
+team.builds -> shopcloud: "container images,\ndeployed by the team"

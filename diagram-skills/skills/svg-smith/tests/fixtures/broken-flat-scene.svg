@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <!-- Negative control for the people route of finish_check.py. Hand-written for this test; drawn from no picture.
+       It breaks four Lane D rules on purpose: a gradient fill, limbs drawn as outline strokes, three
+       competing saturated colours, and ids with no namespace prefix. The people gate must fail it. -->
+  <title id="title">Broken flat scene</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bde0fe"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect id="background" x="0" y="0" width="400" height="300" fill="url(#sky)"/>
+  <ellipse id="blob" cx="200" cy="170" rx="150" ry="100" fill="#e9e6ff"/>
+  <rect id="floor" x="20" y="268" width="360" height="3" fill="#cacaca"/>
+  <rect id="screen" x="230" y="120" width="120" height="80" rx="8" fill="#2a9d8f"/>
+  <rect id="bar" x="245" y="140" width="80" height="10" rx="5" fill="#ffffff"/>
+  <circle id="head" cx="150" cy="90" r="16" fill="#ffb6b6"/>
+  <path id="hair" d="M134 88 A16 16 0 0 1 166 86 L160 80 L140 80 Z" fill="#2f2e41"/>
+  <rect id="body" x="132" y="108" width="36" height="70" rx="12" fill="#e63946"/>
+  <path id="arm-left" d="M136 118 L118 170" fill="none" stroke="#2f2e41" stroke-width="3"/>
+  <path id="arm-right" d="M164 118 L200 150" fill="none" stroke="#2f2e41" stroke-width="3"/>
+  <path id="leg-left" d="M142 178 L138 268" fill="none" stroke="#2f2e41" stroke-width="3"/>
+  <path id="leg-right" d="M158 178 L166 268" fill="none" stroke="#2f2e41" stroke-width="3"/>
+  <circle id="badge" cx="330" cy="110" r="14" fill="#6c63ff"/>
+  <rect id="plant-pot" x="60" y="236" width="30" height="32" fill="#cacaca"/>
+  <ellipse id="plant-leaf" cx="75" cy="215" rx="12" ry="24" fill="#6c63ff"/>
+</svg>

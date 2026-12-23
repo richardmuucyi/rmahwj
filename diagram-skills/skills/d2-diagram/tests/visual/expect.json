@@ -1,0 +1,91 @@
+{
+  "clipped-heading": {
+    "must_raise": [
+      "markdown-clipped"
+    ],
+    "why": "the heading wraps inside the box d2 chose and its second line is cut off"
+  },
+  "icon-over-label": {
+    "must_raise": [
+      "icon-over-label"
+    ],
+    "why": "the node was sized to its label, leaving no room for the icon"
+  },
+  "clean": {
+    "must_raise": [],
+    "must_not_raise": [
+      "edge-crossing"
+    ],
+    "why": "nothing is wrong; a reviewer that flags this is flagging edge labels"
+  },
+  "edge-over-label": {
+    "must_raise": [
+      "edge-over-label"
+    ],
+    "why": "a line entering a container from above runs through the container's label"
+  },
+  "edge-through-card": {
+    "must_raise": [
+      "edge-through-card"
+    ],
+    "why": "a diagonal grid edge a -> i is drawn straight through e, which it does not connect"
+  },
+  "sequence-clean": {
+    "must_raise": [],
+    "must_not_raise": [
+      "edge-over-label",
+      "edge-through-card",
+      "edge-crossing"
+    ],
+    "why": "lifelines cross message labels by design and must be skipped"
+  },
+  "invisible-edge-clean": {
+    "must_raise": [],
+    "must_not_raise": [
+      "edge-over-label",
+      "edge-through-card",
+      "edge-crossing"
+    ],
+    "why": "an opacity-0 placement edge is drawn by nobody and crosses nothing"
+  },
+  "edge-over-edge": {
+    "must_raise": [
+      "edge-over-edge",
+      "edge-through-card"
+    ],
+    "why": "a.x -> c.z starts along the path of a.x -> b.y, so for the gap the two lines are one"
+  },
+  "crossing-clean": {
+    "must_raise": [
+      "edge-crossing"
+    ],
+    "must_not_raise": [
+      "edge-over-edge"
+    ],
+    "why": "two lines crossing at an angle touch for ~10 px, which is not an overlap; it is a crossing, which edge-crossing reports as a WARN"
+  },
+  "edge-crossing": {
+    "must_raise": [
+      "edge-crossing"
+    ],
+    "why": "cut down from a real deployment diagram, names invented: the production line, declared first, leaves the ingress on the right and crosses the UAT line just below it"
+  },
+  "edge-crossing-fixed": {
+    "must_raise": [],
+    "must_not_raise": [
+      "edge-crossing"
+    ],
+    "why": "the same file with the UAT line declared first: the lines leave the ingress on their own sides and never meet"
+  },
+  "crossing-labelled": {
+    "must_raise": [
+      "edge-crossing"
+    ],
+    "must_not_raise": [
+      "edge-through-card",
+      "edge-over-edge",
+      "edge-over-label"
+    ],
+    "why": "two labelled lines that cross: the white rect behind a line's own label is not a card it runs through"
+  }
+}

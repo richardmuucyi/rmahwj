@@ -1,0 +1,14 @@
+# VISUAL CONTROL -- must raise edge-over-edge.
+# d2 draws an edge between nodes nested in grid cells straight from node to node, so
+# a.x -> c.z starts along exactly the path of a.x -> b.y: for the width of the gap the two
+# are one line. On a real diagram (Merge Guardian 17) an invisible spacer did the same to
+# two dagre lines, and every other check passed it. a.x -> c.z also runs through b.y
+# (edge-through-card). (On d2 v0.10 plain cells did this; v0.12 routes those around.)
+# Verified by eye on v0.12.0.
+grid-columns: 3
+grid-gap: 240
+a: Zone A { x: Service A }
+b: Zone B { y: Service B }
+c: Zone C { z: Service C }
+a.x -> b.y
+a.x -> c.z
