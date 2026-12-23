@@ -5,7 +5,7 @@ description: Make a realistic Blender still of a place, building or landscape, f
 
 # Blender scene
 
-Needs Blender 5 and the `blender-core` skill from [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills). `showreel` and `visual-critique`, named below, are optional and not part of this plugin: without them, do that step by hand.
+Needs Blender 5 and the `blender-core` skill from [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills). `showreel` and `visual-critique`, named below, come with this plugin.
 
 One script, `scripts/scene.py`, builds, checks and renders. It refuses the final render until this exact version has been checked. Run it, and every Blender call, with the Bash sandbox off.
 
@@ -45,7 +45,7 @@ Give a new subagent the picture, the reference photos, the script and the viewpo
 
 Check its factual claims against the photos and the map before acting on them. Then return to step 3.
 
-Once the fixes are in, have them graded: a new critic compares the picture from before the fixes with the one after, blind (through `visual-critique` if it is installed), with the reference photos as its reference. Give the user that score at handover.
+Once the fixes are in, have them graded: a new critic compares the picture from before the fixes with the one after, blind (through `visual-critique`), with the reference photos as its reference. Give the user that score at handover.
 
 Done when each problem is fixed, or is on the list of remaining flaws with a reason, and the fixed picture has its own score.
 
@@ -66,11 +66,11 @@ Done when the picture is open, and `scene.py check` passes on the saved copy in 
 
 ## 6. Animate the finished scene
 
-Only when the user wants movement. If the `showreel` skill is installed, invoke it before writing any film code: its scripts already render, repair, join and judge a film. Without it, render numbered frames with Blender, look through them for jumps, and join them with ffmpeg.
+Only when the user wants movement. Invoke `showreel` before writing any film code: its scripts already render, repair, join and judge a film.
 
 1. Write one `film.py` that opens the checked `check/scene.blend`, adds the movement and saves `film.blend`.
 2. Render every 8th frame small with `showreel`'s `scripts/frames.py` (`--step 8 --percent 50 --samples 32`) into a folder of its own, and look at the framing over the whole film.
 3. Render about 10 frames in a row at full quality. Give the user the time for the whole film, and wait for their go-ahead.
 4. Render the rest with `frames.py`, then follow `showreel`'s step 5: jumps, join, and a fresh critic on the movement.
 
-Done when the joined film has been watched for jumps and a fresh critic has judged the movement.
+Done when `showreel`'s step 5 is done.

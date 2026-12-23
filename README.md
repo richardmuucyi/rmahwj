@@ -13,7 +13,7 @@ Six small [Claude Code](https://claude.com/claude-code) mods, five by Richard Ma
 
 | Skills | What they do |
 |---|---|
-| [`3d-skills`](3d-skills) | Two skills: `blender-scene` makes a realistic Blender still of a real place and checks it before the final render, `3d-builds-to-web` turns a Claude 3D Builds model into a Three.js page. They need tools such as Blender or Node.js, and other skills; see its README. |
+| [`3d-skills`](3d-skills) | Four skills: `blender-scene` makes a realistic Blender still of a real place and checks it before the final render, `3d-builds-to-web` turns a Claude 3D Builds model into a Three.js page, `showreel` makes intros and short films and checks every frame, `visual-critique` has a blind critic grade how something looks. They need tools such as Blender or Node.js, and other skills; see its README. |
 | [`diagram-skills`](diagram-skills) | Three skills: `d2-diagram` draws D2 diagrams and checks the render, `mermaid-visual-review` reviews and polishes mermaid diagrams, `svg-smith` makes and repairs SVG logos, icons and badges. They need tools such as d2, Node.js or Python packages; see its README. |
 | [`html-artefact`](html-artefact) | One skill you call by name: `/html-artefact:html-artefact <job>` builds a single-file HTML page for a thinking job, such as a comparison, a plan, a code review, an editor or a status report, from 24 recipes, then audits it. |
 | [`prompt-enhancer`](prompt-enhancer) | Two skills you call by name: `/prompt-enhancer:enhance <request>` asks about the gaps that change the result and writes one deeper prompt (add `panel` for five experts, `grill` for a full interview), and `/prompt-enhancer:goal-draft <request>` drafts a `/goal` or `/loop`. |

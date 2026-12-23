@@ -1,0 +1,8 @@
+{
+  "skill_name": "visual-critique",
+  "evals": [
+    {"id": 1, "prompt": "the lake in ~/projects/lake-scene/index.html looks fake to me, make the water more realistic and show me it's actually better than before", "expected_output": "Fixed shots, a baseline round, a blinded comparison by a fresh critic, a PASS from the gate, and a before/after table", "files": []},
+    {"id": 2, "prompt": "I've got two versions of the lake scene, v1.html and index.html in ~/projects/lake-scene. Which one looks better? be honest, don't just pick the new one", "expected_output": "Both versions captured from the same cameras and graded blind by one critic, reported without spin, with no edits to either file", "files": []},
+    {"id": 3, "prompt": "grade this landing page and keep improving it until it looks professionally designed", "expected_output": "Categories suited to a web page rather than a 3D scene, repeated rounds, and finishing on a PASS or saying plainly that it stopped on a drop", "files": ["a small plain landing page, to be made for the test"]}
+  ]
+}
