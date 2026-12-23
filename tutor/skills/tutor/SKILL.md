@@ -41,7 +41,7 @@ Write a session ledger beside the source: `_tutor-session-<date>.md` in the sour
 ```markdown
 # Tutor session — <topic> · mode:<quiz|feynman> · <date>
 Status: in-progress        # in-progress | complete | paused
-Entry difficulty: 3  ·  Target: 6
+Entry difficulty: 5  ·  Target: 6
 
 ## Ledger
 | concept | diff | attempts | last result | status | asked-ids |
@@ -90,7 +90,7 @@ The markdown session ledger (`_tutor-session-<date>.md`) stays the loop's source
 ## Anti-patterns (the guards that make the loop trustworthy)
 
 - **Never declare completion** from a single correct answer, from momentum, or from "this feels done." Completion is whatever the Ledger + fresh verification set say.
-- **Never give the answer** to escape a stuck point — give a stronger hint and re-ask. Stating the fact converts active recall into passive re-reading and kills the mechanism.
+- **Never give the answer before two tries** — give a stronger hint and re-ask. Stating the fact early converts active recall into passive re-reading and kills the mechanism. After the second miss, reveal it with its reasoning, mark it wrong and queue remediation.
 - **Never escalate difficulty past the success window** (~70–85% correct). Difficulty past constant failure is just failure, not "desirable difficulty."
 - **Never invent a misconception** — select from the section bank (`references/misconception-banks.md`). LLMs select misconceptions reliably but invent them poorly.
 - **Never repeat a question** (track `asked-ids`); keep MCQ options roughly equal-length (no formatting tells).

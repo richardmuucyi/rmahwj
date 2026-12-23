@@ -71,7 +71,7 @@ These come from Anthropic's [Skill authoring best practices](https://docs.claude
 7. **TOC on any reference file >100 lines.** Claude often partially reads — the first 100 lines must reveal full scope.
 8. **Per-chapter file split, not monolith.** One book = one giant `book.md` defeats progressive disclosure. Use `references/chapters/NN-slug.md` so Claude loads only what's needed.
 9. **Description carries trigger keywords.** It's the only thing Claude sees when deciding to fire the skill. Third person. List the named constructs. Include negative triggers ("do not invoke for X").
-10. **Evals before docs.** Write 3 test scenarios first, then verify the skill passes them.
+10. **Evals ship with the skill.** Stage 4 writes 3 test scenarios (`_evals.md`); run them in a fresh session after the Stage 5 audit.
 
 ## Anti-patterns (refuse to ship these)
 
@@ -96,7 +96,7 @@ These come from Anthropic's [Skill authoring best practices](https://docs.claude
 - Not a generic skill builder — for non-book skills, use `skill-creator:skill-creator`.
 - Not a PDF or DOCX converter — EPUB only by design (PDF chapter detection is unreliable; ask the user to convert via Calibre first if needed).
 - Not a content summariser — synthesis quality is the human-in-the-loop's job at Checkpoint 2. The skill enforces structure, not insight.
-- Not an automatic publisher — never uploads or shares skills externally. Outputs stay on disk at `.claude/skills/<slug>/` for the user to inspect.
+- Not an automatic publisher — never uploads or shares skills externally. Outputs stay on disk for the user to inspect: a self-help or mentoring book becomes a lens of `mentor-lenses` (a card in `lenses/`, the chapters in `source/<slug>/`; the per-book skills were retired on 2026-10-13), any other book a skill at `.claude/skills/<slug>/`.
 
 ## Reference
 

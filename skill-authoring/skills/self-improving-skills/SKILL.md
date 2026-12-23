@@ -26,7 +26,7 @@ The **on-demand entry point** to the governed self-improvement loop: use it when
 
 ## On invocation
 
-1. **Read the contract** — `references/self-improvement-loop.md` (full rules, rationale, adoption block).
+1. **For a promotion or a design, read the contract** — `references/self-improvement-loop.md` (full rules, rationale, adoption block). A capture does not need it.
 2. **Identify the demand:**
    - **Capture** — the agent learned something useful → append it to the target skill's `learnings/NNNN-<slug>.md`. *Always allowed; nothing else required.*
    - **Promotion** — a captured learning should enter the target skill's canonical `SKILL.md`/`references` → run the six gates below.
@@ -39,7 +39,7 @@ The **on-demand entry point** to the governed self-improvement loop: use it when
    - [ ] **Scope-confined** — edits land only inside the target skill's own directory
    - [ ] **Regression-checked** — passes the skill's eval, or flag the promotion as unverified-by-eval
 4. **Auto-apply only** changes that are provably-mechanical **and** privacy-clean **and** non-destructive; everything substantive is **propose → approve**.
-   - **Stage a propose → approve change instead of editing the live skill:** `python scripts/stage_skill_change.py stage <skill> --with <sibling skills>` copies it to a scratch folder (link every sibling skill the tests import; a missing one shows as a ModuleNotFoundError), then `diff`, `test STAGE -- <the skill's test command>` and, after the user says apply, `apply STAGE` (it refuses when a real file changed since staging, and keeps a backup). Details: the script's docstring.
+   - **Stage a propose → approve change instead of editing the live skill:** `python scripts/stage_skill_change.py stage <skill> --with <sibling> --with <sibling>` copies it to a scratch folder (one `--with` per sibling skill the tests import; a missing one shows as a ModuleNotFoundError), then `diff`, `test STAGE -- <the skill's test command>` and, after the user says apply, `apply STAGE` (it refuses when a real file changed since staging, and keeps a backup). Details: the script's docstring.
 5. **Log** the promotion to the target skill's `_self-improve-log.md` (append-only → reversible).
 
 ## Two ways the loop loads

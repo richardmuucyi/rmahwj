@@ -65,7 +65,7 @@ Reference HTML filenames follow the pattern `NN-<slug>.html` inside `references/
 | 23 | [Interview](references/recipes/23-interview.md) | One question at a time about an ambiguous feature, ordered by blast radius; ends in a decisions summary and a brief to paste back | `thariq-examples/unknowns/06-interview.html` |
 | 24 | [Change quiz](references/recipes/24-change-quiz.md) | Before you merge: a short report, then a quiz you must pass; a pass and a miss both end in a reply to paste | `thariq-examples/unknowns/11-change-quiz.html` |
 
-Each recipe file has: example prompt, standard section order, interactive bits, JS patterns to copy, anti-patterns, and a pointer to the canonical reference HTML at `references/thariq-examples/NN-...html`. Open the reference HTML in a browser before writing to see what the target looks like. **A recipe and its reference page give the job's shape — sections, interactions, JS — not its look.** The reference pages wear the kraft look; take their structure and design the skin in Step 3, unless the user asked for the kraft look.
+Each recipe file has: example prompt, standard section order, interactive bits, JS patterns to copy, anti-patterns, and a pointer to the canonical reference HTML at `references/thariq-examples/NN-...html`. Open the reference HTML before writing to see how the job is structured. **A recipe and its reference page give the job's shape — sections, interactions, JS — not its look.** The reference pages wear the kraft look; take their structure and design the skin in Step 3, unless the user asked for the kraft look.
 
 **When the real need is to find out what the user hasn't thought of yet** *(recipes 22–24 cover pages 01, 06 and 11; the rest are pages only)* — before, during or after building — the match is one of Thariq's 11 "Know your unknowns" pages in `references/thariq-examples/unknowns/` (exact prompts, endings and notes in its `README.md`): **before** 01 blindspot pass · 02 teach me the vocabulary · 03 four design directions on the same data · 04 mock before wiring · 05 brainstorm ten interventions · 06 interview me · 07 reference port (prove you understood it) · 08 plan sorted by what I'd tweak; **during** 09 implementation notes; **after** 10 buy-in doc · 11 quiz before merge. Open the matching page, then author the new one in that shape: a prompt card on top (`shared-patterns.md` § Prompt card) and an ending the user can paste back to you (§ 7 Reply builder).
 
@@ -173,7 +173,7 @@ Open it for the user with the platform's open command, the path in quotes: `star
 The rules:
 
 - **Never hide content via CSS** when restyling — migrate or delete.
-- **Verify renders over HTTP, not `file://`** when iterating — start `python -m http.server` (`python3` on macOS) and visit with a cache-bust query (`?v=$(date +%s)`). After it's done, opening the `file:///` URL (Step 7) is fine.
+- **Check the page the way it ships: opened from `file://`** (Step 7). If the browser tool refuses `file://`, serve it with `python -m http.server` (`python3` on macOS) and a cache-bust query (`?v=$(date +%s)`), then open the `file:///` URL once at the end.
 - **Optimise for someone reading / using it once.** These are throwaway artefacts most of the time. Front-load the punch, kill background sections that don't pay off.
 - **HTML diffs are noisy.** Don't try to edit a generated artefact in place across many sessions — regenerate.
 
@@ -192,5 +192,5 @@ It deliberately stays separate from `frontend-design` (which produces production
 - `references/thariq-palette.css` — paste-ready CSS variables block for the optional kraft look (palette + fonts + base ramp).
 - `references/recipes/NN-<slug>.md` — 24 recipe files indexed by intent. Each has example prompt, sections, JS patterns, anti-patterns, reference HTML path.
 - `references/examples/NN-<slug>.html` — reference pages that are **ours**, not Thariq's (recipe 21 so far). Audited with `scripts/audit.sh` like any artefact.
-- `references/thariq-examples/NN-<slug>.html` — 20 downloaded reference HTMLs from Thariq's gallery. Open in a browser when starting a new artefact to anchor on the target look. Plus `index.html` (Thariq's gallery page itself) and `README.md` (provenance + license).
+- `references/thariq-examples/NN-<slug>.html` — 20 downloaded reference HTMLs from Thariq's gallery. Open one when starting a new artefact to read its structure and interactions, not its look. Plus `index.html` (Thariq's gallery page itself) and `README.md` (provenance + license).
 - `evals/evals.json` — test cases for the skill.
