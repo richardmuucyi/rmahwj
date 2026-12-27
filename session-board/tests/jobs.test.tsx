@@ -8,11 +8,11 @@ import type { AgentStatus, On } from 'claude-code'
 const posix = (p: string) => p.replace(/^[A-Za-z]:/, '').replace(/\\/g, '/')
 const CARD = '/home/me/.claude/session-board/me.json'
 
-type World = { files: Map<string, string>; agents: { id: string; status: AgentStatus }[]; nextJob: string }
+type World = { files: Map<string, string>; agents: { id: string; status: AgentStatus }[]; nextJob: string; id?: string }
 
 function bottom(on: On, w: World) {
   on('env.get', (_$, e) => ({ value: e.name === 'HOME' ? '/home/me' : undefined }))
-  on('session.id', () => ({ value: 'me' }))
+  on('session.id', () => ({ value: w.id ?? 'me' }))
   on('session.root', () => ({ value: '/home/me/vault' }))
   on('fs.write', (_$, e) => {
     w.files.set(posix(e.path), e.text)
@@ -224,4 +224,88 @@ test('a helper that wakes leaves a turn you stopped as stopped', async ($, on) =
   await wake('h1')
   await clock.advance(5_000)
   expect(card(w).status).toBe('stopped')
+})
+
+/** One more turn of this session, start to end, with no list of running work from Claude Code (a policy keeps it). */
+async function turn($: Engine, turnId: string) {
+  await $.turn.start({ text: 'Next', turnId })
+  await $.turn.complete({ answer: 'ok', durationMs: 10, isAborted: false, turnId, reason: 'answer' })
+}
+const reload = ($: Engine) => $.session.start({ cwd: '/home/me/vault', surface: 'terminal', isInteractive: true })
+
+test('a job still running after a reload stays on the board until its own report', async ($, on) => {
+  const { clock, w, start, endMain } = await begin($, on)
+  await start('b1')
+  await endMain()
+  await clock.advance(5_000)
+  await reload($)
+  await clock.advance(5_000)
+  expect([card(w).status, ...ids(w)]).toEqual(['background', 'b1'])
+  await turn($, 't2')
+  await clock.advance(5_000)
+  expect([card(w).status, ...ids(w)]).toEqual(['background', 'b1'])
+  await reload($)
+  await turn($, 't3')
+  await clock.advance(5_000)
+  expect([card(w).status, ...ids(w)]).toEqual(['background', 'b1'])
+  await queue($, report('b1'))
+  await clock.advance(5_000)
+  expect([card(w).status, ...ids(w)]).toEqual(['replied'])
+})
+
+test('a reload in the middle of a turn, or after one you stopped, keeps the jobs too', async ($, on) => {
+  const { clock, w, start } = await begin($, on)
+  await start('b1')
+  // At once: the job is kept even before the board next writes its card.
+  await reload($)
+  await $.turn.complete({ answer: '', durationMs: 10, isAborted: true, turnId: 't1', reason: 'aborted' })
+  await clock.advance(5_000)
+  expect([card(w).status, ...ids(w)]).toEqual(['stopped', 'b1'])
+  await reload($)
+  await clock.advance(5_000)
+  expect([card(w).status, ...ids(w)]).toEqual(['stopped', 'b1'])
+  await turn($, 't2')
+  await clock.advance(5_000)
+  expect([card(w).status, ...ids(w)]).toEqual(['background', 'b1'])
+})
+
+test('jobs known only from the card (an older version, or a Claude Code that was restarted) go after the next reply', async ($, on) => {
+  const clock = mock.clock(on, { now: 1_000_000 })
+  mock.session(on)
+  const w: World = { files: new Map(), agents: [], nextJob: 'b1' }
+  bottom(on, w)
+  w.files.set('/home/me/.claude/session-board/me.json', JSON.stringify({
+    v: 5, id: 'me', folder: '/home/me/vault', project: 'vault', asked: 'Go', status: 'background', activity: 'shell: Draw', changedAt: 999_000, seenAt: 999_900,
+    bg: [{ id: 'old1', label: 'shell: Draw', what: 'Draw', kind: 'job', since: 900_000, isExact: true }],
+  }))
+  await reload($)
+  await clock.advance(5_000)
+  expect(ids(w)).toEqual(['old1'])
+  await turn($, 't1')
+  await clock.advance(5_000)
+  expect([card(w).status, ...ids(w)]).toEqual(['replied'])
+})
+
+test('a job that ended just before the reload is not waited for', async ($, on) => {
+  const { clock, w, start, endMain } = await begin($, on)
+  await start('b1')
+  await endMain()
+  await clock.advance(5_000)
+  expect(card(w).status).toBe('background')
+  // The card still names it: the board writes that every few seconds.
+  await queue($, report('b1'))
+  await reload($)
+  await clock.advance(5_000)
+  expect([card(w).status, ...ids(w)]).toEqual(['replied'])
+})
+
+test("a reload never takes over another session's jobs", async ($, on) => {
+  const { clock, w, start } = await begin($, on)
+  await start('b1')
+  w.files.set('/home/me/.claude/session-board/other.json', JSON.stringify({ v: 5, id: 'other', folder: '/home/me/vault', project: 'vault', asked: 'Hi', status: 'replied', changedAt: 999_000, seenAt: 999_900 }))
+  w.id = 'other'
+  await reload($)
+  await clock.advance(5_000)
+  const other = JSON.parse(w.files.get('/home/me/.claude/session-board/other.json') ?? '{}') as { status?: string; bg?: unknown }
+  expect([other.status, other.bg]).toEqual(['replied', undefined])
 })

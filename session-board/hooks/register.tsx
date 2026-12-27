@@ -70,6 +70,8 @@ const filesView = atom({ plugin: 'session-board', key: 'files' } as const, {
 })
 /** The file tracking a hot reload would lose; see filesKept in the contract. */
 const filesKept = atom({ plugin: 'session-board', key: 'filesKept' } as const, null)
+/** The background work a hot reload would lose; see jobsKept in the contract. */
+const jobsKept = atom({ plugin: 'session-board', key: 'jobsKept' } as const, null)
 const guardAtom = atom({ plugin: 'session-board', key: 'guard' } as const, {
   chip: 'none',
   saving: 0,
@@ -365,7 +367,7 @@ function derive(t: number): void {
   const p = progressOf()
   const progress = p ? { done: p.done, total: p.total } : undefined
   // Every phase, not only "background": a reload mid-turn restores the jobs, with their real ids and start times, from it.
-  const list = [...bgList()].map(([id, x]) => ({ id, label: x.label, what: x.what, kind: x.kind, since: x.since, isExact: x.isExact, ...(x.owner !== undefined ? { owner: x.owner } : {}) }))
+  const list = cardTasks()
   const bg = list.length > 0 ? list : undefined
   const all = editList()
   const edits = all.length > 0 ? all : undefined
@@ -383,6 +385,16 @@ function bgList(): Map<string, Tracked> {
   const out = new Map(stopTasks)
   for (const [id, x] of tracked) if (!out.has(id) && x.since >= stopAt) out.set(id, x)
   return out
+}
+
+/** The same as the card and jobsKept hold it. */
+function cardTasks(): CardTask[] {
+  return [...bgList()].map(([id, x]) => ({ id, label: x.label, what: x.what, kind: x.kind, since: x.since, isExact: x.isExact, ...(x.owner !== undefined ? { owner: x.owner } : {}) }))
+}
+
+/** The way back: each under the id the engine gave it, so its report still takes it off. */
+function fromCard(tasks: readonly CardTask[]): Map<string, Tracked> {
+  return new Map(tasks.map(x => [x.id, { ...x, ...(x.kind === 'agent' ? { agentId: x.id } : {}) }]))
 }
 
 /** A task that finished (its report came, or its agent stopped): off every list at once. */
@@ -898,6 +910,13 @@ async function restoreFiles($: EngineInterface, id: string): Promise<void> {
   if (k.turnBase) turnBase = Promise.resolve(unpackSnap(k.turnBase))
 }
 
+/** Saves the background work for a hot reload, whenever it may have changed. */
+function keepJobs($: EngineInterface): void {
+  if (!me) return
+  const jobs = { id: me.id, tasks: cardTasks() }
+  void update($, jobsKept, v => (same(v, jobs) ? v : jobs)).catch(() => undefined)
+}
+
 /** This session's live detail for the strip and the panel; redrawn only when it changed. */
 function pushLive($: EngineInterface): void {
   const p = progressOf()
@@ -920,6 +939,7 @@ function pushLive($: EngineInterface): void {
     bgRows: [...bg].map(([id, x]) => ({ id, kind: x.kind, what: x.what, since: x.since, isExact: x.isExact })).sort((a, b) => a.since - b.since),
   }
   void update($, liveAtom, v => (same(v, fresh) ? v : fresh)).catch(() => undefined)
+  keepJobs($)
   publishTurns($)
 }
 
@@ -2250,6 +2270,12 @@ export const register: Register = (on, options) => {
     journalDir = journalRoot(options.journalDir, home, dir)
     const root = await $.session.root()
     sessionRoot = root
+    const kept = await read($, jobsKept).catch(() => null)
+    // A reload starts these over by itself; a second session.start in a test does not.
+    stopTasks = undefined
+    stopAt = 0
+    tracked.clear()
+    loopsEnded.clear()
     resetLive($)
     const at = await $.clock.now()
     sessionStartedAt = at
@@ -2282,7 +2308,7 @@ export const register: Register = (on, options) => {
       // start no later than the card's last change.
       const restoredTasks = (): Map<string, Tracked> =>
         prior.bg
-          ? new Map(prior.bg.map(x => [x.id, { ...x, ...(x.kind === 'agent' ? { agentId: x.id } : {}) }]))
+          ? fromCard(prior.bg)
           : new Map((prior.tasks ?? []).map((label, i) => {
               const cut = label.indexOf(': ')
               const what = cut < 0 ? label : label.slice(cut + 2)
@@ -2301,6 +2327,14 @@ export const register: Register = (on, options) => {
       } else {
         phase = prior.status === 'stopped' || prior.status === 'replied' ? prior.status : 'open'
         mainActivity = prior.activity
+      }
+      // This same Claude Code still holds the list: these run on until each one's end is heard, whatever turns end
+      // meanwhile. A card alone may name jobs that died with an earlier Claude Code, or that an older version never
+      // crossed off, so its list stands only until a turn ends (stopTasks).
+      if (kept?.id === id) {
+        stopTasks = undefined
+        for (const [k, x] of fromCard(kept.tasks)) tracked.set(k, x)
+        if (phase === 'background' && tracked.size === 0) phase = 'replied'
       }
       me = { ...me, changedAt: prior.changedAt }
       restoredProgress = prior.progress
@@ -2640,6 +2674,7 @@ export const register: Register = (on, options) => {
           const was = tracked.get(rec.agentId)
           tracked.set(rec.agentId, task('subagent', short(typeof args.description === 'string' ? args.description : '', 50), 'agent', was?.since ?? at, true, rec.agentId))
         }
+        keepJobs($)
         let isNew = false
         try {
           if (loop === undefined) isNew = noteTask(tool, args, rec) || isNew

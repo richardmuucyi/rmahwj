@@ -227,6 +227,9 @@ declare module 'claude-code' {
       recap: { turnId: string } | null
       /** The context guard: the chip above the prompt and the Context tab. */
       guard: GuardView
+      /** This session's background work, for a hot reload: Claude Code holds it as long as it runs, so what it names was
+       *  running a moment ago, where a card may outlive the Claude Code whose jobs it lists. `id` is the session's. */
+      jobsKept: { id: string; tasks: CardTask[] } | null
       /** This session's file tracking, kept here because a hot reload starts the module's own variables over: Claude's
        *  edits with their diff lines, what only git saw, and the git snapshots both are compared against. `id` is the
        *  session's, so a new session never takes over the files of the one before. null until the first save. */
