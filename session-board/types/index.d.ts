@@ -15,8 +15,9 @@ export type BoardStatus = 'open' | 'working' | 'needs-you' | 'background' | 'rep
 export type TaskKind = 'job' | 'agent' | 'monitor' | 'wake-up' | 'task'
 
 /** One piece of background work on a card: the engine's own id (its report names it), and when it started. `isExact`
- *  is false where the start is only when a Stop first listed it, so it may have started earlier ("≥"). */
-export type CardTask = { id: string; label: string; what: string; kind: TaskKind; since: number; isExact: boolean }
+ *  is false where the start is only when a Stop first listed it, so it may have started earlier ("≥"). `owner` is the
+ *  subagent whose call started it, if one did. */
+export type CardTask = { id: string; label: string; what: string; kind: TaskKind; since: number; isExact: boolean; owner?: string }
 
 /** One row of the panel's BACKGROUND section, oldest first. */
 export type BgRow = { id: string; kind: TaskKind; what: string; since: number; isExact: boolean }

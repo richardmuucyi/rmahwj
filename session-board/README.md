@@ -9,7 +9,7 @@ A strip above the prompt that shows what needs you, across every Claude Code ses
 
 Everything comes from events and `git status`. The only token cost is Claude's one-line summary of each turn.
 
-Under an organisation's managed policy, Claude Code's security plugin can skip this mod's `prompt.compose` and `classic.Stop` hooks, so there is no turn summary or topic and work still running at a turn's end may be missed (`claude --debug` shows `prompt.compose bypassed by cc-plugin-sec-default (tier user)`).
+Under an organisation's managed policy, Claude Code's security plugin can skip this mod's `prompt.compose` and `classic.Stop` hooks, so there is no turn summary or topic, and a one-shot wake-up is not shown (`claude --debug` shows `prompt.compose bypassed by cc-plugin-sec-default (tier user)`). Background jobs are still followed without `classic.Stop`: each leaves the board when its report is queued, when it is stopped with `TaskStop`, or when the subagent that started it has ended.
 
 ## Context guard
 

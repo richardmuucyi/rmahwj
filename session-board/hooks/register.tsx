@@ -307,8 +307,9 @@ function kindOf(type: string): TaskKind {
 /** A tool call in flight, and the dialog it waits on, if any. */
 type Call = { tool: string; agentId?: string; args: Record<string, unknown>; what: string; asking?: string; at: number }
 /** One piece of background work: its label ("shell: Render on the GPU"), what it does, and when it started. `isExact`
- *  is false where the start is only the first time a Stop listed it (it may have started earlier: "≥"). */
-type Tracked = { label: string; what: string; kind: TaskKind; agentId?: string; since: number; isExact: boolean }
+ *  is false where the start is only the first time a Stop listed it (it may have started earlier: "≥"). `owner` is the
+ *  subagent whose call started it: it ends with that subagent. */
+type Tracked = { label: string; what: string; kind: TaskKind; agentId?: string; owner?: string; since: number; isExact: boolean }
 /** A Tracked entry from its label's two parts. */
 const task = (prefix: string, what: string, kind: TaskKind, since: number, isExact: boolean, agentId?: string): Tracked => ({
   label: `${prefix}: ${what}`, what, kind, since, isExact, ...(agentId !== undefined ? { agentId } : {}),
@@ -322,7 +323,9 @@ let me: BoardEntry | undefined
 let phase: Exclude<BoardStatus, 'needs-you' | 'gone'> = 'open'
 let mainActivity: string | undefined
 let isTurnRunning = false
-/** The background work the last classic Stop reported, undefined where it reported none. */
+/** The background work the last classic Stop reported, undefined where it reported none. Where a policy keeps the
+ *  classic events from the user's mods, no Stop ever comes: `tracked` is then the only list, so every end must be
+ *  heard some other way (endedIn, pruneOwned, TaskStop). */
 let stopTasks: Map<string, Tracked> | undefined
 /** When that Stop came: work this session's own calls started after it is not in its list yet. */
 let stopAt = 0
@@ -332,6 +335,8 @@ let stopSeenThisTurn = false
 const tracked = new Map<string, Tracked>()
 /** Agents whose ended status was seen at one refresh; dropped when seen again at the next. */
 const endedOnce = new Set<string>()
+/** Subagents whose last run has ended, for the ones $.agent.list() does not name (a workflow's). */
+const loopsEnded = new Set<string>()
 const calls = new Map<string, Call>()
 let callSeq = 0
 /** After /clear or an in-process resume: the old id, until the new one is read. */
@@ -360,7 +365,7 @@ function derive(t: number): void {
   const p = progressOf()
   const progress = p ? { done: p.done, total: p.total } : undefined
   // Every phase, not only "background": a reload mid-turn restores the jobs, with their real ids and start times, from it.
-  const list = [...bgList()].map(([id, x]) => ({ id, label: x.label, what: x.what, kind: x.kind, since: x.since, isExact: x.isExact }))
+  const list = [...bgList()].map(([id, x]) => ({ id, label: x.label, what: x.what, kind: x.kind, since: x.since, isExact: x.isExact, ...(x.owner !== undefined ? { owner: x.owner } : {}) }))
   const bg = list.length > 0 ? list : undefined
   const all = editList()
   const edits = all.length > 0 ? all : undefined
@@ -386,6 +391,16 @@ function dropTask(id: string): void {
   stopTasks?.delete(id)
   // Nothing left to wait on and no turn running: your turn.
   if (phase === 'background' && bgList().size === 0) phase = 'replied'
+}
+
+/** The tasks a report says have ended. A monitor's event names its task too, but with no <status>: that one still runs.
+ *  What a task printed or answered may quote another report, so it is left out first. */
+function endedIn(text: string): string[] {
+  const own = text.replace(/<(result|event)>[\s\S]*?<\/\1>/g, '<$1>')
+  return own.split(/<task-notification[\s>]/).slice(1).flatMap(report => {
+    const id = /<task-id>([^<]+)<\/task-id>/.exec(report)?.[1]?.trim()
+    return id === undefined || (report.includes('<event>') && !report.includes('<status>')) ? [] : [id]
+  })
 }
 
 function currentTasks(): string[] {
@@ -477,6 +492,7 @@ async function adoptId($: EngineInterface, t: number): Promise<void> {
   stopTasks = undefined
   stopAt = 0
   tracked.clear()
+  loopsEnded.clear()
   calls.clear()
   restoredProgress = undefined
   resetLive($)
@@ -510,6 +526,34 @@ async function pruneEndedAgents($: EngineInterface): Promise<void> {
   }
   // Everything it waited on has ended and no turn followed: your turn.
   if (bgList().size === 0) phase = 'replied'
+}
+
+/** A subagent's run starts. Its first is recorded by its spawn. A later one is a wake-up (its job ended, or a message
+ *  came): it works in the background again, and its report will start this session's next turn, so the board waits for it. */
+async function helperStarted($: EngineInterface, id: string): Promise<void> {
+  if (!loopsEnded.delete(id)) return
+  const was = agents.get(id)
+  const info = was ?? (await $.agent.list()).find(a => a.id === id)
+  if (!info) return // a workflow's: the workflow itself is what reports
+  const t = await $.clock.now()
+  const { type, description } = info
+  agents.set(id, { ...(was ?? { id, type: type || 'agent', description, startedAt: t }), status: 'running', endedAt: undefined, background: true })
+  if (!bgList().has(id)) tracked.set(id, task('subagent', short(description || type, 50), 'agent', t, true, id))
+  if (phase === 'replied') phase = 'background'
+  derive(t)
+  pushLive($)
+}
+
+/** Drops the jobs of subagents that have ended: the engine stops them then, and no report follows. One that waits on its
+ *  own job is still listed as waiting, so that job stays. */
+async function pruneOwned($: EngineInterface): Promise<void> {
+  const owned = [...bgList()].filter(([, x]) => x.owner !== undefined)
+  if (owned.length === 0) return
+  const status = new Map((await $.agent.list()).map(a => [a.id, a.status]))
+  for (const [id, x] of owned) {
+    const s = status.get(x.owner!)
+    if (s === undefined ? loopsEnded.has(x.owner!) : s === 'completed' || s === 'failed' || s === 'killed') dropTask(id)
+  }
 }
 
 // ─── This session's live detail: model, task list, subagents, files changed ───
@@ -2285,6 +2329,8 @@ export const register: Register = (on, options) => {
         const t = await $.clock.now()
         await adoptId($, t).catch(() => undefined)
         await pruneEndedAgents($).catch(() => undefined)
+        await pruneOwned($).catch(() => undefined)
+        derive(t)
         await syncAgents($).catch(() => false)
         pushLive($)
         await refreshGuard(guardIo($)).catch(() => undefined)
@@ -2413,7 +2459,7 @@ export const register: Register = (on, options) => {
     await adoptId($, t).catch(() => undefined)
     // A background task's report: that task is done, and leaves every list at once.
     if (isTaskReport) {
-      for (const m of e.text.matchAll(/<task-id>([^<]+)<\/task-id>/g)) dropTask(m[1]!.trim())
+      for (const id of endedIn(text)) dropTask(id)
       derive(t)
       pushLive($)
     }
@@ -2442,6 +2488,11 @@ export const register: Register = (on, options) => {
   }).catch(($, e, next) => next(e)) // never block your prompt
 
   on('turn.start', async ($, e, next) => {
+    // A subagent's run starts with a turn.start too: that is not this session's turn.
+    if (e.agentId !== undefined) {
+      await helperStarted($, e.agentId).catch(() => undefined)
+      return next(e)
+    }
     const t = await $.clock.now()
     await adoptId($, t).catch(() => undefined)
     isTurnRunning = true
@@ -2491,6 +2542,21 @@ export const register: Register = (on, options) => {
     }
     return yield* next(e)
   })
+
+  // A task's report as the engine queues it, the moment the task ends. A subagent's job reports to that subagent, never
+  // to this session's prompt, so this is the only place the board hears of it.
+  on('session.append', { door: 'queue' }, async ($, e, next) => {
+    const r = await next(e)
+    const c: unknown = e.message.content
+    const text = (typeof c === 'string' ? c : Array.isArray(c) ? c.map(b => (b as { text?: unknown }).text ?? '').join('') : '').trim()
+    if (e.origin.kind !== 'engine' || !/^<task-notification[\s>]/.test(text)) return r
+    const ids = endedIn(text).filter(id => bgList().has(id))
+    if (ids.length === 0) return r
+    for (const id of ids) dropTask(id)
+    derive(await $.clock.now())
+    pushLive($)
+    return r
+  }).catch(($, e, next) => next(e))
 
   // Background work this session starts, as its own calls report it. Used only
   // when classic Stop carries no `background_tasks`.
@@ -2565,8 +2631,11 @@ export const register: Register = (on, options) => {
         const rec = asRecord(result.result)
         // Its start: when the call returned with it running (the engine's own id, as its Stop list and its report use).
         const at = await $.clock.now()
-        if (typeof rec.backgroundTaskId === 'string') tracked.set(rec.backgroundTaskId, task('shell', short(what, 50), 'job', at, true))
-        if (tool === 'Monitor' && typeof rec.taskId === 'string') tracked.set(rec.taskId, task('monitor', short(what, 50), 'monitor', at, true))
+        const owner = loop !== undefined ? { owner: loop } : {}
+        if (typeof rec.backgroundTaskId === 'string') tracked.set(rec.backgroundTaskId, { ...task('shell', short(what, 50), 'job', at, true), ...owner })
+        if (tool === 'Monitor' && typeof rec.taskId === 'string') tracked.set(rec.taskId, { ...task('monitor', short(what, 50), 'monitor', at, true), ...owner })
+        // Stopped by hand: no report follows.
+        if (tool === 'TaskStop' && typeof rec.task_id === 'string') dropTask(rec.task_id)
         if (tool === 'Agent' && rec.status === 'async_launched' && typeof rec.agentId === 'string') {
           const was = tracked.get(rec.agentId)
           tracked.set(rec.agentId, task('subagent', short(typeof args.description === 'string' ? args.description : '', 50), 'agent', was?.since ?? at, true, rec.agentId))
@@ -2621,7 +2690,10 @@ export const register: Register = (on, options) => {
       const fresh = new Map<string, Tracked>()
       for (const x of e.background_tasks) {
         const was = known(x.id)
-        fresh.set(x.id, task(x.type, taskWhat(x), kindOf(x.type), was?.since ?? at, was?.isExact ?? false, x.type === 'subagent' ? x.id : undefined))
+        fresh.set(x.id, {
+          ...task(x.type, taskWhat(x), kindOf(x.type), was?.since ?? at, was?.isExact ?? false, x.type === 'subagent' ? x.id : undefined),
+          ...(was?.owner !== undefined ? { owner: was.owner } : {}),
+        })
       }
       for (const c of e.session_crons ?? []) {
         const was = known(`cron-${c.id}`)
@@ -2660,6 +2732,7 @@ export const register: Register = (on, options) => {
   on('turn.complete', async ($, e, next) => {
     // A subagent's run ends in a turn.complete too: that is not this session's turn.
     if (e.agentId !== undefined) {
+      loopsEnded.add(e.agentId)
       const a = agents.get(e.agentId)
       if (a && a.status === 'running') {
         const status = e.isAborted ? 'stopped' : e.reason === 'error' || e.reason === 'refusal' ? 'failed' : 'done'

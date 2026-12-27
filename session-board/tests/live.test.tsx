@@ -671,6 +671,33 @@ for (const surface of ['terminal', 'desktop'] as const) {
   const report = (id: string) => `<task-notification><task-id>${id}</task-id><status>completed</status></task-notification>`
   const shellResult = (id: string) => ({ result: { stdout: '', stderr: '', interrupted: false, backgroundTaskId: id } })
 
+  test(`a helper's run is no turn of this session's: one turn, its own summary, and the files changed before it stay (${surface})`, async ($, on) => {
+    const clock = mock.clock(on, { now: 1_000_000 })
+    const files = new Map<string, string>()
+    bottom(on, files, { isRepo: false, status: [], numstat: [], runs: [] })
+    on('tool.call', () => ({ result: 'ok' }))
+    await $.session.start({ cwd: '/home/me/vault', surface, isInteractive: true })
+    await $.turn.start({ text: 'Go', turnId: 't1' })
+    await $.tool.call({ tool: 'Write', file_path: '/home/me/vault/a.md', content: 'x' })
+    await $.agent.spawn({ prompt: 'find', description: 'Scan the vault', subagentType: 'Explore', background: true } as never)
+    await $.turn.start({ text: 'find', turnId: 'h1', agentId: 'a1' } as never)
+    await clock.advance(5_000)
+    await $.turn.complete({ answer: 'found', durationMs: 10, isAborted: false, turnId: 'h1', reason: 'answer', agentId: 'a1' } as never)
+    await $.turn.complete({ answer: 'Done.\nTurn: wrote the note', durationMs: 10, isAborted: false, turnId: 't1', reason: 'answer' })
+    await clock.advance(5_000)
+    const pane = await $.ui.mount({ plugin: 'session-board', surface, component: 'Pane', requestId: 'session-board', props: PANE_PROPS })
+    await pane.press({ key: 'sb-tab-turns' })
+    let t = await texts(pane)
+    expect(t).toContain('Turns 1')
+    expect(t).toContain('wrote the note')
+    expect(t.some(x => /No summary line/.test(x))).toBe(false)
+    await pane.press({ key: 'sb-tab-files' })
+    t = await texts(pane)
+    expect(t.some(x => /No files changed in this turn/.test(x))).toBe(false)
+    expect(t.some(x => /a\.md/.test(x))).toBe(true)
+    await pane.unmount()
+  })
+
   test(`a lone background job opens the strip while the turn runs; the wide chip puts the oldest task's time beside its kind from a minute (${surface})`, async ($, on) => {
     const clock = mock.clock(on, { now: 1_000_000 })
     const files = new Map<string, string>()
