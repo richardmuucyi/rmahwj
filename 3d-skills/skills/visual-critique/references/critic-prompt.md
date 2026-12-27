@@ -37,3 +37,5 @@ Reply in under 500 words with:
 
 2. The six most damaging faults in the better set, ranked. For each: the image, where in the frame, what looks wrong, and a concrete fix.
 3. Anything that stopped you judging fairly, such as a blurred or blank image.
+4. Anything you already knew about this work before this message, such as a line in notes loaded when you started. Quote it, or write "nothing".
+5. Anything that could be read as something the maker did not intend: rude, a national flag, gambling, another company's brand.

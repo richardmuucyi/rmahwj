@@ -49,6 +49,8 @@ For each `-motion` shot, run this with the Bash sandbox off, on the clip's numbe
 python3 <this skill's folder>/scripts/motion.py critique/round-NN FRAMES_FOLDER [MORE ...] --fps 24
 ```
 
+Give it the film's own frames and real `--fps`. Pulling 24 a second out of a 60-a-second film makes smooth movement look like stutter.
+
 It names each picture after its frames folder: back-to-back frames above a graph of how much of the picture changes. It also prints the figures and any still stretch. Check a critic's claim about movement against those figures before acting on it.
 
 Look at each still once before grading: a blank or half-loaded frame wastes a critic.
@@ -65,6 +67,8 @@ When only some shots changed, save just those in `round-NN` and add `--changed -
 
 Spawn a new agent for every grading, using the prompt in [references/critic-prompt.md](references/critic-prompt.md). A critic that has graded before remembers its scores, and one that has heard your view repeats it, so give it only that prompt with the blanks filled in.
 
+A new agent can still start with the project's own notes, such as `CLAUDE.md` or saved memory, and those may describe the work. Read point 4 of its reply first. When it knew the work, its score is not blind: leave it out of the gate and spawn another. If the next one knew it too, tell the user that the grade is not blind.
+
 Save the JSON block from its reply, unedited, as `round-NN/scores-1.json`. Its `worse` part must hold every shot the reply calls worse, in either set.
 
 **When the user gave a reference to match, or the goal is realism**, have every round scored beside it as well. For realism the reference is real photos of the same kind of place, light and framing: find them yourself, and ask the user for some if you cannot. The A/B grade compares your own rounds only, so its 7 says nothing about how near the reference you are.
@@ -80,6 +84,8 @@ round.py gate critique/round-NN
 ```
 
 It names the sets and prints each category as before, after and change, then each shot the critic found worse than before. Scores can all rise while one shot breaks.
+
+`worse` lists only what the change broke. Before you redraw, read the ranked faults too, and fix anything floating, cut off, hidden or passing through something in the same redraw. Save the critic's whole reply beside its scores.
 
 - **PASS**: nothing dropped, and every worse shot has a reason. This round becomes the accepted one.
 - **WORSE**: look at the shot in both rounds. Fix it, or put the old version back. If the change is right anyway, write why in `round-NN/accepted.json` as `{"<shot>": "<reason>"}` and tell the user in the report.

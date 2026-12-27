@@ -8,6 +8,7 @@
 - **Glazed tile, lacquer and wet stone need something to reflect.** With every lamp hidden from reflections they look like matte clay. Give them one lamp that shows only in reflections (`visible_diffuse = False`), light-linked to those objects, in the colour of the scene's light. Start weak: too strong gives harsh white stripes.
 - **The sun and the moon are both about 0.5° wide.** Work out their size in the picture from the lens; by eye they come out too big.
 - **Large plain surfaces need panel joints**, a slight tone change per panel and faint streaks.
+- **Film grain gives a picture away.** Three graders of three said 1 to 1.5 % looked added. Stay at 0.3 % or less.
 - **Repetition shows.** Vary spacing, height and brightness of lamps, trees, people and boats.
 - **Fill the distance.** Bridges, far towers and tree lines sit behind the subject in real photos; take their positions from the map.
 - **Haze on leaf cards** must be multiplied by the leaf's alpha, or distant trees turn ghostly.
@@ -16,6 +17,7 @@
 
 ## Checking
 
+- **Match the camera to the photo before you change a building.** Solve the photo's viewpoint, lens and any sideways stretch from several buildings whose map positions you know. A wrong lens made a whole row of correct towers look too tall, and a viewpoint about 50 m off spoiled a shape test.
 - Small previews hide faults that show at full size: ghostly trees, tiled windows, floating palms.
 - `camera_frame` measures whole objects, so a mountain or shoreline that runs past the frame fails by design. Accept it with a reason.
 - `qa_check` warns about duplicate vertices on faces built one by one; these do not show in a still. It counts overlapping triangles without saying where they are, so locate them and look at that spot at full size before accepting them.

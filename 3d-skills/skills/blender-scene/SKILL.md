@@ -9,7 +9,9 @@ Needs Blender 5 and the `blender-core` skill from [EL4CTEO/blender-skills](https
 
 One script, `scripts/scene.py`, builds, checks and renders. It refuses the final render until this exact version has been checked. Run it, and every Blender call, with the Bash sandbox off.
 
-Read [references/lessons.md](references/lessons.md) before step 2. For a single specialist job (rigging, export), start from `blender-core` instead; for an intro or a video that does not start from a finished scene, use `showreel`. After changing the script, run `python3 scripts/scene.py --self-test`.
+This skill makes a still. For a film, an intro or an animated character that doesn't start from a scene finished here, stop and invoke `showreel`. For a single specialist job (rigging, export), start from `blender-core` instead.
+
+Read [references/lessons.md](references/lessons.md) before step 2. After changing the script, run `python3 scripts/scene.py --self-test`.
 
 ## 1. Research the real thing
 

@@ -1,6 +1,6 @@
 ---
 name: showreel
-description: Make a title intro that turns flat shapes into a finished picture, a showreel joining several pieces, a short animated film (including one in the style of a reference video), or a video from numbered frames, and add music or sound to a video. Use for "make an intro", "showreel", "join these clips", "make a video like this one", "add music", or before writing any script that encodes or checks an MP4.
+description: Make a title intro that turns flat shapes into a finished picture, a showreel joining several pieces, a short animated film (including one in the style of a reference video), or a video from numbered frames, or redraw, fix or improve a film already made, and add music or sound to a video. Use for "make an intro", "showreel", "join these clips", "make a video like this one", "add music", or before writing any script that encodes or checks an MP4.
 ---
 
 # Showreel
@@ -19,9 +19,13 @@ Write scene code one statement per line. Change it with the Edit tool, or with a
 
 ## 1. Plan the beats
 
+**For a film with a message**, first write one line for the whole film: who can't do what, what the viewer sees go wrong, who fixes it, and who is better off. Give a fresh critic only these lines, and rewrite any that don't say why a viewer would care. Do this before redrawing an old film too: films redrawn without it still scored lower on story than on look, and most were given a new story and made again.
+
 Write one line per scene: what builds up, when the title is readable, the cut to the real picture, what moves after it, and the sound. Keep the user's own look: use the colours and font of their earlier pieces, and no other company's branding.
 
 Done when every scene has a start, a cut and an end in seconds, and the order has a reason (time of day, a story).
+
+**When the user supplies a finished character or product**, first draw it beside one of every other kind of thing the piece will show: a person, an animal, a vehicle, a prop, a sign, a building and anything in the sky. Have a fresh critic name each one that looks less well designed, and redraw those before building more.
 
 **When the user gives a reference to match**, pass this gate before you build the rest:
 
@@ -30,8 +34,6 @@ Done when every scene has a start, a cut and an end in seconds, and the order ha
 3. Show the user the shots beside the reference, with both scores, and wait for their answer. If one way of drawing stays well behind after a round of fixes, change the method (flat drawing to 3D, for example) instead of polishing it.
 
 Done when the user has seen the three shots beside the reference and said to go on.
-
-Ask a new fresh critic the same questions once every shot exists as stills, before the full render: restaging a shot is cheap then.
 
 ## 2. Make the flat shapes from the real scene
 
@@ -58,10 +60,11 @@ Use one canvas page with `render(scene, t)`, where a frame depends only on `t`, 
 - When the camera will push in, capture the footage at double size.
 - While the camera moves, give every picture its own pose. Poses held for two pictures under a camera that moves on each one make characters judder.
 - For a film of many shots, finish one shot and have its movement judged (step 5) before building the rest. Fix a fault that runs through the whole film before the faults of single shots.
+- **Before the full render of any film**, give a fresh critic, one that has seen none of your work, stills of every shot with their captions on. Ask what is cut off, floating, hidden or too small to read, which hands don't grip what they hold, where people stand in an even row or share one face, and what story the stills tell. Restaging a shot is cheap now and costs a render later. With a reference, ask step 1's questions too.
 - Film rendered in Blender from a finished `.blend`: render it with `scripts/frames.py`, whose header has the command. It carries on after a stop, and renders a frame again when a glow or black patch makes it differ from its neighbour. An `AGAIN` line where the film has no cut names a frame to look at.
 - Film rendered in Blender, shot by shot: run `scripts/shots.py PLAN.json OUT -- COMMAND`. It gives each shot a fresh Blender, because a second shot in the same process can fail, carries on where it stopped, and names every unfinished shot. After changing a shot's code, pass `--redo SHOT`, or its old frames stay.
 
-Done when no still has a fault you would point out to the user, and `shots.py`, if you used it, prints `all N shots complete`.
+Done when a fresh critic saw stills of every shot before the full render, no still has a fault you would point out to the user, and `shots.py`, if you used it, prints `all N shots complete`.
 
 ## 4. Sound
 
@@ -81,7 +84,7 @@ Done when no still has a fault you would point out to the user, and `shots.py`, 
 1. Run `video.py jumps` on the frames. It takes a fraction of a join, and draws the pictures around each jump. Look at every one, fix the faults, and list the planned ones for `--jump-ok`, each at its own time. At every cut, compare the last picture with the next: the side the light comes from, pose, clothes and props. A soft cut may not be drawn, so look at those yourself.
 2. Run `video.py join` with that list. It saves the video only when every check passes; otherwise it keeps `OUT.failed.mp4` for you to inspect. A `WARN` means an allowed time matches no jump: remove it. Build the list again for each new version, since an old one hides new faults.
 3. For anything animated, have the movement judged: put each shot's frames in a folder of its own, draw them with `visual-critique`'s `scripts/motion.py`, and grade them by that skill's rounds. Fix what the critic finds and join again. Open the film for the user only after `round.py final` prints `FINAL` for the joined film's sheets.
-4. Look at each changed shot in the joined frames, captions included, beside its previous version. Check the picture's edges, the caption area and whatever the fix moved: raw renders have no captions, so they hide a hand that runs into one.
+4. Look at each changed shot in the joined frames, captions included, beside its previous version. Check the picture's edges, the caption area and whatever the fix moved: raw renders have no captions, so they hide a hand that runs into one. View each moment a character turns, sits, stops or picks something up as a strip of at least 8 pictures a second. The jump check misses small figures, and critics see only the chosen moments.
 5. Put rendering, drawing the frames, joining and the movement sheets in one `join.sh` that takes the changed shots and stops at the first failure.
 6. Fix every flaw you know of before you hand over. Leave one only when the fix needs the user's decision or costs far more than it gains, and tell the user which and why.
 
