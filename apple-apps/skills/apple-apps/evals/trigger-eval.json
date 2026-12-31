@@ -1,0 +1,82 @@
+[
+ {
+  "query": "whats on my calendar tmrw? i feel like i have something in the afternoon but cant remember",
+  "should_trigger": true
+ },
+ {
+  "query": "can you add a reminder to pay the rent on the 29th, 9am",
+  "should_trigger": true
+ },
+ {
+  "query": "make a note called 'team retro' saying ship Friday",
+  "should_trigger": true
+ },
+ {
+  "query": "did anyone email me back about the venue booking? check Mail, just tell me the subjects from today",
+  "should_trigger": true
+ },
+ {
+  "query": "text sam 'reached already, at gate B' on imessage",
+  "should_trigger": true
+ },
+ {
+  "query": "what song is playing rn, and skip it, i hate this one",
+  "should_trigger": true
+ },
+ {
+  "query": "which safari tabs do i have open? i lost the hosting docs page somewhere",
+  "should_trigger": true
+ },
+ {
+  "query": "run my 'Focus work' shortcut",
+  "should_trigger": true
+ },
+ {
+  "query": "i have like 20 apps open, quit everything except Ghostty, Slack and Chrome",
+  "should_trigger": true
+ },
+ {
+  "query": "switch my mac to dark mode, my eyes are dying",
+  "should_trigger": true
+ },
+ {
+  "query": "build me a SwiftUI menu bar app that shows my next calendar event",
+  "should_trigger": false
+ },
+ {
+  "query": "open https://example.com in chrome and screenshot the pricing section",
+  "should_trigger": false
+ },
+ {
+  "query": "write a python script that reads events from Google Calendar API and posts a daily summary to Slack",
+  "should_trigger": false
+ },
+ {
+  "query": "post 'deploy done for !64' in the #dev slack channel",
+  "should_trigger": false
+ },
+ {
+  "query": "remind me in 2 hours to check whether the MR pipeline passed",
+  "should_trigger": false
+ },
+ {
+  "query": "convert the markdown files in ~/Downloads/notes-export into pages of our wiki",
+  "should_trigger": false
+ },
+ {
+  "query": "draft a Jira story for adding unread counts to our web page, don't enter it yet",
+  "should_trigger": false
+ },
+ {
+  "query": "what's the difference between AppleScript and JXA? just explain, i'm reading up on it",
+  "should_trigger": false
+ },
+ {
+  "query": "my zshrc is slow to load, can you profile it and tell me what to cut",
+  "should_trigger": false
+ },
+ {
+  "query": "set up a launchd plist that runs my backup script every night at 2am",
+  "should_trigger": false
+ }
+]

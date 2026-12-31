@@ -1,0 +1,6 @@
+{
+  "name": "five-steps",
+  "version": "0.1.0",
+  "description": "A skill that takes a product, spec, codebase or way of working through the five-step process: question every requirement, delete, simplify, speed up, automate. One question at a time, with a written record you can come back to.",
+  "author": { "name": "Richard" }
+}

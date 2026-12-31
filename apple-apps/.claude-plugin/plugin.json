@@ -1,0 +1,6 @@
+{
+  "name": "apple-apps",
+  "version": "0.1.0",
+  "description": "A skill for reading and controlling the Mac's own apps with osascript: Reminders, Calendar, Notes, Mail, Messages, Music, Safari, Finder, Shortcuts and more. It has tested scripts and recipes, and asks before anything is sent or deleted.",
+  "author": { "name": "Richard" }
+}

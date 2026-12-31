@@ -14,8 +14,16 @@
       "source": "./all-themes"
     },
     {
+      "name": "apple-apps",
+      "source": "./apple-apps"
+    },
+    {
       "name": "assumptions",
       "source": "./assumptions"
+    },
+    {
+      "name": "caffeine",
+      "source": "./caffeine"
     },
     {
       "name": "design-round",
@@ -24,6 +32,10 @@
     {
       "name": "diagram-skills",
       "source": "./diagram-skills"
+    },
+    {
+      "name": "five-steps",
+      "source": "./five-steps"
     },
     {
       "name": "grammar-check",

@@ -1,0 +1,6 @@
+{
+  "name": "caffeine",
+  "version": "0.1.0",
+  "description": "A skill that keeps your Mac awake, for a set time or until you turn it off, by running caffeinate in a tab of the Rex terminal. It needs macOS, Rex and jq.",
+  "author": { "name": "Richard" }
+}
