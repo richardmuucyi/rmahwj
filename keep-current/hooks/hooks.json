@@ -1,0 +1,17 @@
+{
+  "description": "The keep-current reminder. It only tests for one file until you turn it on.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f \"${KEEP_CURRENT_HOME:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/keep-current}/reminder-on\" ] && command -v python3 >/dev/null 2>&1 && python3 \"${CLAUDE_PLUGIN_ROOT}/skills/keep-current/scripts/keep_current.py\" remind || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

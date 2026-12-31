@@ -42,6 +42,10 @@
       "source": "./image-open"
     },
     {
+      "name": "keep-current",
+      "source": "./keep-current"
+    },
+    {
       "name": "next-steps",
       "source": "./next-steps"
     },
