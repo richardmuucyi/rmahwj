@@ -154,7 +154,8 @@ must not compile, and one that compiles while drawing the wrong graph), `eval_vi
 clipped-heading, icon-over-label, edge-over-label, edge-through-card, edge-over-edge and
 edge-crossing fixtures (with `sequence-clean`, `invisible-edge-clean` and `edge-crossing-fixed`,
 which must stay quiet, `crossing-clean`, which must raise edge-crossing but not
-edge-over-edge, and `crossing-labelled`, which must not take a line's own label for a card), `eval_quality.py`'s lying-legend
+edge-over-edge, and `crossing-labelled`, which must not take a line's own label for a card), and its page of
+another run, which must give no report, `eval_quality.py`'s lying-legend
 fixtures, `eval_raster.py`'s light-only SVG, which `--color-scheme dark` must leave
 light, its bottom-bar SVG, whose last 10 px must survive in the PNG, and its incomplete pictures (a PNG with a hole wiped into it, and a run where Chrome gets too little memory), which must be reported, `eval_aesthetics.py`'s old-block fixture, the class block in its older form
 (a `shape: person` actor and greys below the contrast floor), and `eval_gallery.py`'s control corpus (a light-only copy of a sample and a

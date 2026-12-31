@@ -9,7 +9,10 @@ event never fires, so the SVG is inlined into a wrapper page and success is conf
 probing the DOM); and on Windows **`playwright-cli` is an npm `.cmd` shim** that dies with
 `WinError 2` unless the resolved path is passed. A fourth bites the probe itself:
 playwright-cli wraps your JS in a single-quoted string, so it must be one line with no
-`//` comments.
+`//` comments. A fifth bites two runs at once: **runs that share a browser session read each
+other's page**, and one then reports the other's diagram under its own name (2027-01-01). The
+script opens a session of its own for each run, so several diagrams can be reviewed at the same
+time; leave `--session` out unless you want to join the browser afterwards.
 
 **Inside Claude Code's sandbox, `rasterize.py` cannot start Chrome.** It fails with "Failed
 to create a unique user data directory" or "Failed to create a ProcessSingleton for your

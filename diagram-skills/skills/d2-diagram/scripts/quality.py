@@ -455,7 +455,7 @@ def score(src: Path, deep: bool = False, max_area: float = AREA_GOOD_MPX):
     # 3 -- geometry, opt-in because it costs a browser
     if deep:
         vr = subprocess.run([sys.executable, str(HERE / "visual_review.py"),
-                             str(index), "--json", "--session", "d2quality"],
+                             str(index), "--json"],
                             capture_output=True, text=True)
         try:
             report = json.loads(vr.stdout)

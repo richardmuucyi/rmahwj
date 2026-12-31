@@ -18,7 +18,7 @@ What this does NOT do is replace looking at the render yourself. It narrows wher
 look and gives you the numbers; taste is still yours. It always writes a PNG for that
 reason.
 
-Two traps this encodes, both learned by hitting them:
+Three traps this encodes, each learned by hitting it:
 
     1. playwright-cli BLOCKS the file: protocol. Local files must be served, so this
        starts a throwaway HTTP server bound to 127.0.0.1 on an ephemeral port.
@@ -26,6 +26,11 @@ Two traps this encodes, both learned by hitting them:
        even though the page loaded fine -- the load event never fires for a standalone
        SVG. The SVG is therefore inlined into a wrapper HTML page, and success is
        confirmed by probing the DOM rather than by trusting goto's exit status.
+    3. Two runs in one browser session read each other's page. On 2027-01-01 two runs
+       started together both used the session "d2review": one died, and the other
+       printed "no geometric defects found" under one diagram's name with the shapes
+       and canvas of the other. Each run now opens a session of its own, and the page
+       carries a mark that must come back with the measurements, or there is no report.
 
 Usage:
     python visual_review.py diagram.svg
@@ -41,6 +46,7 @@ import argparse
 import functools
 import http.server
 import json
+import os
 import re
 import shutil
 import socket
@@ -66,7 +72,8 @@ SLOP = 3.0
 # Kept as one evaluate() call because each playwright-cli invocation costs a process.
 PROBE = r"""() => {
   const svg = document.querySelector('svg');
-  if (!svg) return JSON.stringify({error: 'no svg element in the page'});
+  const mark = document.body.dataset.review || null;
+  if (!svg) return JSON.stringify({mark, error: 'no svg element in the page'});
   const box = el => { try { const r = el.getBoundingClientRect();
       if (!r || (!r.width && !r.height)) return null;
       return {x: r.left, y: r.top, w: r.width, h: r.height}; } catch (e) { return null; } };
@@ -142,7 +149,7 @@ PROBE = r"""() => {
     return {owner: g ? g.getAttribute('class') : null, pts};
   }).filter(Boolean);
 
-  return JSON.stringify({root, vb, texts, images, fos, shapes, edges,
+  return JSON.stringify({mark, root, vb, texts, images, fos, shapes, edges,
                          counts: {text: texts.length, image: images.length,
                                   fo: fos.length, shape: shapes.length}});
 }"""
@@ -199,9 +206,11 @@ def playwright_bin() -> str:
     return "playwright-cli"
 
 
-def pw(session: str, *args, timeout: int = 120):
+def pw(session: str, *args, cwd=None, timeout: int = 120):
+    # playwright-cli writes a .playwright-cli folder where it is started, so start it in
+    # a folder that is deleted afterwards.
     cmd = [playwright_bin(), "-s=" + session, *args]
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=cwd)
 
 
 def one_line(js: str) -> str:
@@ -554,7 +563,8 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("svg", help="the rendered .svg to look at")
     ap.add_argument("--out-dir", help="where to write the screenshot (default: beside the svg)")
-    ap.add_argument("--session", default="d2review", help="playwright-cli session name")
+    ap.add_argument("--session", help="playwright-cli session name (default: one of its own for "
+                    "each run, so that several can run at once)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--keep-open", action="store_true",
                     help="leave the browser open so you can poke at it yourself")
@@ -574,7 +584,9 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     png = out_dir / (svg.stem + ".review.png")
 
+    session = args.session or "d2review-%d" % os.getpid()
     work = Path(tempfile.mkdtemp(prefix="d2review-"))
+    mark = work.name
     try:
         # Inline the SVG into a wrapper page. `<img>` would render it but give no DOM
         # access, and a bare .svg document never fires its load event.
@@ -583,12 +595,12 @@ def main() -> int:
         (work / "review.html").write_text(
             "<!doctype html><meta charset='utf-8'>"
             "<style>html,body{margin:0;padding:0;background:#fff}</style>"
-            "<body>" + markup + "</body>", encoding="utf-8")
+            "<body data-review='" + mark + "'>" + markup + "</body>", encoding="utf-8")
 
         port = free_port()
         httpd = serve(work, port)
         try:
-            pw(args.session, "open", "http://127.0.0.1:%d/review.html" % port)
+            pw(session, "open", "http://127.0.0.1:%d/review.html" % port, cwd=work)
 
             # Size the window to the diagram before measuring or shooting. The default
             # 1280x720 viewport silently crops a tall diagram -- a 2183px-tall pipeline
@@ -598,21 +610,28 @@ def main() -> int:
             dims = svg_natural_size(markup)
             if dims:
                 w, h = dims
-                pw(args.session, "resize",
-                   str(min(int(w) + 40, 4000)), str(min(int(h) + 40, 6000)), timeout=60)
+                pw(session, "resize", str(min(int(w) + 40, 4000)),
+                   str(min(int(h) + 40, 6000)), cwd=work, timeout=60)
 
-            probe = pw(args.session, "eval", one_line(PROBE))
+            probe = pw(session, "eval", one_line(PROBE), cwd=work)
             data = parse_result(probe.stdout)
             if data is None:
                 print("the probe did not return geometry. playwright-cli said:\n"
                       + (probe.stdout or probe.stderr)[:600], file=sys.stderr)
                 return 2
-            shot = pw(args.session, "screenshot", "--filename=" + str(png))
+            if data.get("mark") != mark:
+                print("session '%s' shows another page, not %s, so nothing was measured. Another run "
+                      "uses that session: leave out --session, or give each run its own."
+                      % (session, svg.name), file=sys.stderr)
+                return 2
+            shot = pw(session, "screenshot", "--filename=" + str(png), cwd=work)
             got_png = png.is_file()
         finally:
             httpd.shutdown()
-            if not args.keep_open:
-                pw(args.session, "close", timeout=60)
+            if args.keep_open:
+                print("browser left open: playwright-cli -s=%s close" % session, file=sys.stderr)
+            else:
+                pw(session, "close", cwd=work, timeout=60)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

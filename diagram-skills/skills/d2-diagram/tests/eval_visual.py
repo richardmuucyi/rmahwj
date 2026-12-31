@@ -17,6 +17,11 @@ The `clean` fixture is not padding. An earlier version of the probe treated stro
 connection paths as shape outlines and so reported every edge label as overflowing its
 shape -- three false positives on a diagram with nothing wrong with it.
 
+After the fixtures come two controls for runs that overlap. On 2027-01-01 two runs shared one
+browser session, and one of them printed a clean report under its own diagram's name with the
+other diagram's shapes. So two fixtures reviewed at once must each report what they report
+alone, and a page that is not the one just opened must give no report at all.
+
 Usage:
     python tests/eval_visual.py
     python tests/eval_visual.py --verbose
@@ -27,15 +32,67 @@ Exit 0 only when every fixture produced exactly its expected verdict.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import json
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
 VISUAL = HERE / "visual"
 WORK = HERE / "_out" / "_visual"
+
+
+def review(svg, *more):
+    return subprocess.Popen([sys.executable, str(SKILL / "scripts" / "visual_review.py"), str(svg), "--json", *more],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+
+def at_once(alone) -> list[str]:
+    """Review two different fixtures at the same time; each must report what it reported alone."""
+    a, b = "clean", "edge-crossing"
+    if a not in alone or b not in alone:
+        return ["the two fixtures have no report of their own to compare with"]
+    if alone[a]["counts"] == alone[b]["counts"]:
+        return ["the two fixtures draw the same counts, so a mix-up would not show"]
+    bad = []
+    runs = {n: review(WORK / (n + ".svg")) for n in (a, b)}
+    for n, run in runs.items():
+        out, err = run.communicate()
+        try:
+            got = json.loads(out)
+        except ValueError:
+            bad.append("%s gave no report: %s" % (n, err.strip()[-200:]))
+            continue
+        if (got["counts"], got["findings"]) != (alone[n]["counts"], alone[n]["findings"]):
+            bad.append("%s reported %s, but alone it reports %s" % (n, got["counts"], alone[n]["counts"]))
+    return bad
+
+
+def wrong_page() -> list[str]:
+    """Let the browser answer with another run's page; there must be no report and no screenshot."""
+    import visual_review
+    asked = []
+
+    def pw(session, *args, **_):
+        asked.append(args[0])
+        page = json.dumps(json.dumps({"mark": "d2review-other", "counts": {}, "texts": [], "shapes": []}))
+        return SimpleNamespace(stdout="### Result\n" + page + "\n", stderr="", returncode=0)
+
+    real, argv = visual_review.pw, sys.argv
+    visual_review.pw, sys.argv = pw, ["visual_review.py", str(WORK / "clean.svg"), "--json"]
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = visual_review.main()
+    finally:
+        visual_review.pw, sys.argv = real, argv
+    if code != 2 or out.getvalue().strip() or "screenshot" in asked:
+        return ["another run's page was reported as this diagram's (exit %s)" % code]
+    return []
 
 
 def main() -> int:
@@ -52,6 +109,7 @@ def main() -> int:
     WORK.mkdir(parents=True, exist_ok=True)
 
     ok = True
+    alone = {}
     for name, spec in expect.items():
         src = VISUAL / (name + ".d2")
         if not src.is_file():
@@ -70,16 +128,13 @@ def main() -> int:
             ok = False
             continue
 
-        proc = subprocess.run(
-            [sys.executable, str(SKILL / "scripts" / "visual_review.py"),
-             str(out), "--json", "--session", "d2evalvisual"],
-            capture_output=True, text=True)
+        stdout, stderr = review(out).communicate()
         try:
-            report = json.loads(proc.stdout)
+            report = alone[name] = json.loads(stdout)
         except Exception:
             print("FAIL  " + name + " -- reviewer produced no report")
             if args.verbose:
-                print("      " + (proc.stdout or proc.stderr)[:400])
+                print("      " + (stdout or stderr)[:400])
             ok = False
             continue
 
@@ -104,6 +159,12 @@ def main() -> int:
         if args.verbose:
             for f in report["findings"]:
                 print("        [" + f["severity"] + "] " + f["check"] + ": " + f["detail"][:100])
+
+    for what, bad in (("two at once", at_once(alone)), ("another run's page", wrong_page())):
+        ok = ok and not bad
+        print(("FAIL  " if bad else "OK    ") + what + ("  each reads its own page" if not bad else ""))
+        for line in bad:
+            print("      " + line)
 
     print("")
     print("all visual controls behaved as expected" if ok
