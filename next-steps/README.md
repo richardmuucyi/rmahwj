@@ -14,6 +14,12 @@ Press `1`, `2` or `3` from an empty prompt box (or click one) and that prompt is
 
 The plugin never submits a prompt on its own.
 
+## Install
+
+```
+/plugin install next-steps --marketplace richardmuucyi/rmahwj
+```
+
 ## How it works
 
 It is a function-hooks plugin (`hooks/register.tsx`):
