@@ -1,6 +1,6 @@
 # rmahwj
 
-Six small [Claude Code](https://claude.com/claude-code) mods, five by Richard Mah and one by Thariq Shihipar, plus seven plugins of skills and one theme pack. A mod changes how Claude Code looks or behaves: a strip above the prompt, a panel, a slash command, a hook on your prompts. A skill is a set of steps and scripts Claude follows when your request fits it.
+Six small [Claude Code](https://claude.com/claude-code) mods, five by Richard Mah and one by Thariq Shihipar, plus nine plugins of skills and one theme pack. A mod changes how Claude Code looks or behaves: a strip above the prompt, a panel, a slash command, a hook on your prompts. A skill is a set of steps and scripts Claude follows when your request fits it.
 
 | Mod | What it does |
 |---|---|
@@ -14,7 +14,9 @@ Six small [Claude Code](https://claude.com/claude-code) mods, five by Richard Ma
 | Skills | What they do |
 |---|---|
 | [`3d-skills`](3d-skills) | Four skills: `blender-scene` makes a realistic Blender still of a real place and checks it before the final render, `3d-builds-to-web` turns a Claude 3D Builds model into a Three.js page, `showreel` makes intros and short films and checks every frame, `visual-critique` has a blind critic grade how something looks. They need tools such as Blender or Node.js, and other skills; see its README. |
+| [`design-round`](design-round) | One skill for choosing how something looks: it draws designs at real size, asks blind testers who know nothing about your project, has a fresh agent write up their answers, and waits for your pick before any code. |
 | [`diagram-skills`](diagram-skills) | Three skills: `d2-diagram` draws D2 diagrams and checks the render, `mermaid-visual-review` reviews and polishes mermaid diagrams, `svg-smith` makes and repairs SVG logos, icons and badges. They need tools such as d2, Node.js or Python packages; see its README. |
+| [`guide-skills`](guide-skills) | Two skills: `role-guide` makes a user guide for a web app, a tab per role, with a ringed screenshot for every step, and `runbook` makes a page that takes someone new to a running system, with every command really run. They need Node.js, Playwright and d2; see its README. |
 | [`html-artefact`](html-artefact) | One skill you call by name: `/html-artefact:html-artefact <job>` builds a single-file HTML page for a thinking job, such as a comparison, a plan, a code review, an editor or a status report, from 24 recipes, then audits it. |
 | [`prompt-enhancer`](prompt-enhancer) | Two skills you call by name: `/prompt-enhancer:enhance <request>` asks about the gaps that change the result and writes one deeper prompt (add `panel` for five experts, `grill` for a full interview), and `/prompt-enhancer:goal-draft <request>` drafts a `/goal` or `/loop`. |
 | [`say-it-naturally`](say-it-naturally) | One skill that starts on its own when you paste what you are about to say out loud and ask how to say it naturally. It keeps your own words, fixes what sounds wrong and says why, adds the questions the room may ask, then invites you to try again. |
@@ -49,9 +51,9 @@ Auto-update is off by default for marketplaces you did not create. Each mod has 
 
 A mod runs code inside your Claude Code session, with your permissions. Read a mod's `hooks/` folder before you install it. The code is plain TypeScript, with no build step and no network calls of its own.
 
-The skills in `3d-skills`, `diagram-skills`, `html-artefact` and `skill-authoring` run Python, Node.js and shell scripts, also with your permissions. Read a skill's `SKILL.md` and `scripts/` before you install it.
+The skills in `3d-skills`, `design-round`, `diagram-skills`, `guide-skills`, `html-artefact` and `skill-authoring` run Python, Node.js and shell scripts, also with your permissions. Read a skill's `SKILL.md` and `scripts/` before you install it.
 
-Developed and tested on Windows 11 with Claude Code 2.1.299. Not tried on macOS or Linux yet, except `3d-skills`, which was developed on macOS.
+Developed and tested on Windows 11 with Claude Code 2.1.299. Not tried on macOS or Linux yet, except `3d-skills`, which was developed on macOS, and `design-round` and `guide-skills`, which were tested there.
 
 ## Tests
 
@@ -61,7 +63,7 @@ Each mod has a `tests/` folder (the `all-themes` pack has none: it has no hooks)
 claude plugin test <mod-folder>
 ```
 
-The tests import `claude-code/testing`, so they only run inside Claude Code. The skills' tests are plain scripts; the READMEs of [`3d-skills`](3d-skills), [`diagram-skills`](diagram-skills), [`html-artefact`](html-artefact), [`skill-authoring`](skill-authoring) and [`tutor`](tutor) list them.
+The tests import `claude-code/testing`, so they only run inside Claude Code. The skills' tests are plain scripts; the READMEs of [`3d-skills`](3d-skills), [`diagram-skills`](diagram-skills), [`guide-skills`](guide-skills), [`html-artefact`](html-artefact), [`skill-authoring`](skill-authoring) and [`tutor`](tutor) list them.
 
 ## Licence
 

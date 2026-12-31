@@ -1,0 +1,6 @@
+{
+  "name": "guide-skills",
+  "version": "0.1.0",
+  "description": "Two skills that make a step-by-step HTML page from a real run: a user guide for a web app with a tab per role and a ringed screenshot for every step, and a runbook that takes someone new from nothing to a running system with every command and its real output.",
+  "author": { "name": "Richard" }
+}

@@ -1,0 +1,86 @@
+/* The plain style of a guide page. Every colour is a name set here, light first, then dark twice: once for the
+   system setting and once for a page that asks for dark with data-theme="dark". To use your own colours, set these
+   names again in a file of your own (`style` in references/spec.md). */
+:root {
+  color-scheme: light dark;
+  --surface-100: #f5f5f4; --surface-200: #ffffff; --surface-300: #ececea;
+  --line: #d9d9d6; --ink: #1c1c1a; --ink-muted: #5c5c58;
+  --accent: #1a56db; --mark: #d50032; --on-mark: #ffffff;
+  --caution: #7a4f00; --caution-bg: #fbf0d6;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --radius-sm: 4px; --radius-md: 8px; --radius-pill: 999px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface-100: #151514; --surface-200: #1f1f1d; --surface-300: #2b2b28;
+    --line: #3b3b37; --ink: #ededea; --ink-muted: #c2c2bc;
+    --accent: #8ab4f8; --caution: #f0c060; --caution-bg: #33290f;
+  }
+}
+:root[data-theme="dark"] {
+  --surface-100: #151514; --surface-200: #1f1f1d; --surface-300: #2b2b28;
+  --line: #3b3b37; --ink: #ededea; --ink-muted: #c2c2bc;
+  --accent: #8ab4f8; --caution: #f0c060; --caution-bg: #33290f;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--surface-100); color: var(--ink); font: 16px/1.5 var(--font-sans); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+img { max-width: 100%; }
+code { font-family: var(--font-mono); font-size: 0.875em; background: var(--surface-300); border-radius: var(--radius-sm); padding: 1px 4px; overflow-wrap: anywhere; }
+h1 { font-size: 28px; line-height: 1.25; font-weight: 650; margin: 0; }
+h2 { font-size: 21px; line-height: 1.3; font-weight: 650; margin: var(--space-8) 0 var(--space-3); }
+h3 { font-size: 18px; line-height: 1.35; font-weight: 650; margin: 0 0 var(--space-2); }
+p { margin: 0 0 var(--space-3); max-width: 72ch; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 var(--space-6); }
+.label, .caption { font-size: 14px; line-height: 1.45; color: var(--ink-muted); }
+
+/* the top: product name, title, one line about the page, and a tab for each role. The tabs wrap, so none is hidden. */
+header.top { background: var(--surface-200); border-bottom: 1px solid var(--line); }
+header.top .wrap { padding-top: var(--space-6); display: grid; gap: var(--space-2); }
+.tabs { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); margin-top: var(--space-2); }
+.tabs button { border: 0; background: none; font: inherit; font-weight: 500; color: var(--ink-muted); padding: var(--space-3) 0; border-bottom: 3px solid transparent; cursor: pointer; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+main { padding: var(--space-8) 0 64px; }
+main section[data-tab] { display: none; }
+main section[data-tab].on { display: block; }
+footer.foot { border-top: 1px solid var(--line); padding: var(--space-4) 0 var(--space-8); }
+
+.answer { font-size: 20px; line-height: 1.4; font-weight: 600; margin: 0 0 var(--space-4); }
+.card { background: var(--surface-200); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-6); margin-bottom: var(--space-4); }
+.card > :last-child { margin-bottom: 0; }
+.banner { display: flex; gap: var(--space-3); background: var(--caution-bg); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); }
+.banner .ic { color: var(--caution); font-weight: 700; }
+
+/* a wide table scrolls inside itself, never the page */
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th { text-align: left; font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+th, td { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+
+/* steps: the same red numbers as on the picture above them */
+ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: var(--space-3); }
+ol.steps > li::before { content: counter(s); width: 26px; height: 26px; border-radius: var(--radius-pill); background: var(--mark); color: var(--on-mark); font-size: 14px; font-weight: 700; display: grid; place-items: center; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 var(--space-4); }
+  .card { padding: var(--space-4); }
+  h1 { font-size: 24px; }
+  table.wide thead { display: none; }
+  table.wide tr { display: block; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  table.wide tr:last-child { border-bottom: 0; }
+  table.wide td { display: grid; grid-template-columns: 7em 1fr; gap: var(--space-3); border-bottom: 0; padding: 2px 0; }
+  table.wide td::before { content: attr(data-label); font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+}
+@media print {
+  main section[data-tab] { display: block; }
+  .tabs { display: none; }
+  .card { break-inside: avoid; }
+}

@@ -1,0 +1,18 @@
+# C4 level 1, system context: the app as ONE box, every person and system that uses it or that it uses.
+# One line per claim a reader could check. Cite deployment and routing files and the code, not a README alone.
+# SOURCE: <who calls the app, and how> = <file:line>
+# SOURCE: <what the app calls> = <file:line>
+# NOT CLAIMED: <anything left out on purpose>
+...@c4-classes.d2
+direction: down
+
+# People: a role from the guide's roles table, drawn as an icon (never shape: person).
+reader: "<Role>\n[Person]" {class: person}
+# The app: one box, named as the guide names it.
+app: "<App>\n[Software System]" {class: system}
+# Systems the app depends on but does not own.
+other: "<Other system>\n[External]" {class: external}
+
+# Every arrow: what it does, then how, in brackets.
+reader -> app: "<verb>\n[HTTPS]"
+app -> other: "<verb>\n[HTTPS]"

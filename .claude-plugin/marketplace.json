@@ -18,12 +18,20 @@
       "source": "./assumptions"
     },
     {
+      "name": "design-round",
+      "source": "./design-round"
+    },
+    {
       "name": "diagram-skills",
       "source": "./diagram-skills"
     },
     {
       "name": "grammar-check",
       "source": "./grammar-check"
+    },
+    {
+      "name": "guide-skills",
+      "source": "./guide-skills"
     },
     {
       "name": "html-artefact",

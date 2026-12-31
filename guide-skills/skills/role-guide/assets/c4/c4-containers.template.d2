@@ -1,0 +1,23 @@
+# C4 level 2, containers: inside the app's boundary, every separately running part and data store.
+# A container is something that runs or stores data on its own: a web app, an API, a worker, a database, a queue.
+# Read them from the deployment files (compose.yaml, Dockerfile, Kubernetes manifests), not from the README.
+# SOURCE: <container> runs as <service> = <compose.yaml:line or manifest>
+# SOURCE: <container> -> <container> over <protocol> = <file:line>
+# NOT CLAIMED: <anything left out on purpose>
+...@c4-classes.d2
+direction: down
+
+reader: "<Role>\n[Person]" {class: person}
+
+app: "<App> [Software System]" {
+  class: boundary
+  # At the bottom, so it never sits among the arrows coming in at the top.
+  label.near: bottom-center
+  api: "<API>\n[Container: <language, framework>]" {class: container}
+  db: "<Database>\n[Container: <PostgreSQL 17>]" {class: store}
+}
+other: "<Other system>\n[External]" {class: external}
+
+reader -> app.api: "<verb>\n[HTTPS]"
+app.api -> app.db: "reads, writes\n[SQL]"
+app.api -> other: "<verb>\n[HTTPS]"
