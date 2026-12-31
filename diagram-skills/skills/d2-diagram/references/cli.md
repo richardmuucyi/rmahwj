@@ -122,6 +122,12 @@ wrapper page first — otherwise the browser scales-to-fit and the image comes o
 cropped — and it confirms the PNG really appeared, because Chromium exits 0 on some
 failures.
 
+It also checks that the picture is complete. Past a memory limit Chrome leaves parts of a
+large page unpainted and still exits 0: a 6584 x 3494 diagram at `--scale 2` came out more
+than half blank, in some runs only. The script raises that limit to suit the picture, then
+compares the PNG with the SVG. `FAIL ... the picture is incomplete` means that parts are
+still blank: use a smaller `--scale`. A failed run leaves the PNG from before in place.
+
 A headless browser is the *correct* converter rather than merely a convenient one: D2 up
 to v0.9 embeds Markdown as HTML `<foreignObject>`, which only an HTML-capable renderer draws;
 `rsvg-convert`, Inkscape and cairosvg drop those blocks without warning. v0.10 draws Markdown
@@ -302,8 +308,8 @@ python scripts/rasterize.py diagram.svg --scale 2
 `rasterize.py` drives headless Chrome or Edge. It takes several SVGs at once, `--scale`
 for pixel density (2 is the sensible default for docs and slides), `--out-dir`, and
 `--background transparent`. It wraps each SVG at its natural pixel size before shooting so
-the browser cannot scale-to-fit and hand you a soft or cropped image, and it verifies the
-file actually appeared rather than trusting the browser's exit code.
+the browser cannot scale-to-fit and hand you a soft or cropped image, and it checks the PNG
+against the SVG, rather than trusting the browser's exit code, so a half-painted picture fails.
 
 **PNGs come out light by default, whatever the OS is set to.** An SVG rendered with a
 dark theme carries both colour sets, and a browser picks one from the operating system.

@@ -135,7 +135,7 @@ python tests/eval_advisor.py    # does the classifier still propose the right ge
 python tests/eval_visual.py     # does the eye still see, and still stay quiet?
 python tests/eval_quality.py    # does criterion 9 still catch a lying legend, and criterion 11 a container label louder than its nodes?
 python tests/eval_reviewer.py   # do the reviewer's fixtures still render, and the template still carry every placeholder?
-python tests/eval_raster.py     # is the PNG light by default, dark on request, and never faked dark?
+python tests/eval_raster.py     # is the PNG light by default, dark on request, never faked dark, and complete?
 python tests/eval_aesthetics.py # does the starting class block in aesthetics.md keep its own rules (no person shape, strokes 3:1, labels 4.5:1), and does every actor icon pass 3:1 on white and on the dark canvas?
 python tests/eval_gallery.py    # does every genre in tests/all-types/ render light and dark with the right ground?
 python tests/eval_layouts.py    # does --compare-layouts say "no effect" only when the engines drew the same picture, and name the boards of a multi-board file?
@@ -156,7 +156,7 @@ edge-crossing fixtures (with `sequence-clean`, `invisible-edge-clean` and `edge-
 which must stay quiet, `crossing-clean`, which must raise edge-crossing but not
 edge-over-edge, and `crossing-labelled`, which must not take a line's own label for a card), `eval_quality.py`'s lying-legend
 fixtures, `eval_raster.py`'s light-only SVG, which `--color-scheme dark` must leave
-light, and its bottom-bar SVG, whose last 10 px must survive in the PNG, `eval_aesthetics.py`'s old-block fixture, the class block in its older form
+light, its bottom-bar SVG, whose last 10 px must survive in the PNG, and its incomplete pictures (a PNG with a hole wiped into it, and a run where Chrome gets too little memory), which must be reported, `eval_aesthetics.py`'s old-block fixture, the class block in its older form
 (a `shape: person` actor and greys below the contrast floor), and `eval_gallery.py`'s control corpus (a light-only copy of a sample and a
 source that must not compile, both of which the gallery must name), and `eval_layouts.py`'s
 plain diagram, which ELK does move, so it must never be told "no effect", and `eval_drawio.py`'s
