@@ -100,6 +100,17 @@ Read Replica 1 -- Read Replica 2
 
 Referencing an undeclared shape in a connection creates it.
 
+**`A <- B` is laid out exactly like `B -> A`:** B comes first *(verified on v0.12.1, dagre)*.
+A second line `A -> B` does not hold A in front: on a six-box diagram with both, A landed at
+the far end. To keep A first, write `A <-> B` and hide the arrowhead at B:
+
+```d2
+direction: right
+shop -> courier: books a pickup
+# points back to the shop, which stays on the left
+shop <-> courier: sends the receipt { target-arrowhead.shape: none }
+```
+
 **Connections reference keys, not labels.** This is the most common D2 mistake, and it
 fails silently rather than erroring:
 

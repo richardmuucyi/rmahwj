@@ -15,17 +15,6 @@ Changing **only** the container fill, with nothing else touched, is the single l
 improvement available:
 
 ```d2
-classes: {
-  actor: { shape: image; icon: ./actor-outline.svg; width: 54; height: 54
-           style: { font-size: 14 } }
-  svc:   { style: { fill: "#ffffff"; stroke: "#7b8794"; stroke-width: 1; border-radius: 6; font-size: 15 } }
-  hot:   { style: { fill: "#dbeafe"; stroke: "#2563eb"; stroke-width: 2; border-radius: 6; font-size: 15; bold: true } }
-  store: { shape: cylinder; style: { fill: "#f1f5f9"; stroke: "#7b8794"; stroke-width: 1; font-size: 15 } }
-  zone:  { style: { fill: transparent; stroke: "#8794a6"; stroke-width: 1; stroke-dash: 5; font-size: 13; font-color: "#4b5563" } }
-  flow:  { style: { stroke: "#2563eb"; stroke-width: 2; font-size: 12; font-color: "#1e40af" } }
-  quiet: { style: { stroke: "#8794a6"; stroke-width: 1; stroke-dash: 3; font-size: 12; font-color: "#6b7280" } }
-}
-```d2
 warehouse: Warehouse {
   style: { fill: transparent; stroke: "#cbd5e1"; stroke-dash: 4 }
   dock: Loading Dock
@@ -60,25 +49,31 @@ trust boundary filled `#eef4fa` and production in teal beside it:
 So: change the hue first; when the hue is close to the parent's, deepen the tint until the
 fill reads as a fill, and look at the PNG to decide.
 
-## Typography defaults are inverted
+## Typography: three sizes, and the defaults are inverted
 
 Measured from the rendered SVG under theme 0 *(verified)*:
 
 | Element | D2 default | What it should be |
 |---|---|---|
-| Container label | **28px** | smallest — 13px, grey, often uppercase |
-| Node label | 16px | largest — 15px, bold |
-| Edge label | 16px | smallest — 12px, muted |
+| Container label | **28px** | the small size — 13px, grey |
+| Node label | 16px | 16px, bold |
+| Edge label | 16px | the small size — 13px, muted |
 
 The grouping box shouts at nearly twice the size of the components, and edge labels tie
 with node labels, so connections compete with the things they connect. Every professional
-diagram inverts this. Set the hierarchy explicitly:
+diagram inverts this.
+
+**The whole picture uses three font sizes: the title, the names on the boxes, and one small
+size for everything else** (container labels, line labels, the key). Bold and grey do the rest
+of the ranking; each further size makes the picture read as pieces from different diagrams.
+Names stay at 16px, d2's default, so a class that sets no size still fits. For a picture that
+will be shrunk onto a slide, raise all three together.
 
 ```d2
 classes: {
   zone: { style: { font-size: 13; font-color: "#64748b" } }
-  svc:  { style: { font-size: 15 } }
-  flow: { style: { font-size: 12 } }
+  svc:  { style: { font-size: 16; bold: true } }
+  flow: { style: { font-size: 13 } }
 }
 ```
 
@@ -88,12 +83,12 @@ Stock themes colour *everything* the same. When every node is the same blue, the
 has no subject. Pick one accent for the path the reader is meant to follow and render
 everything else neutral:
 
-- **Accent** (`#2563eb`, `stroke-width: 2`) — the primary flow, and the one node it is about.
-- **Neutral** (white fill, `#94a3b8` stroke) — everything that merely exists.
-- **Quiet** (`#cbd5e1`, `stroke-width: 1`, muted label) — secondary or supervisory edges.
+- **Accent** (`#2563eb`) — the primary flow, and the one node it is about.
+- **Neutral** (white fill, `#7b8794` stroke) — everything that merely exists.
+- **Quiet** (`#8794a6`, muted label) — secondary or supervisory edges.
 
 The `monitors` edge in the worked example recedes to pale grey precisely so the main
-request path reads first. Two weights of edge do more for legibility than any theme.
+request path reads first. Its line is as wide as the others: colour alone sets the path apart.
 
 ## Layout engine: test both, do not assume
 
@@ -211,14 +206,18 @@ Some crossings no order removes: a line whose target is walled in by other lines
 from the top of the picture to a card that two other lines fence off) must cross one of
 them. Name it at delivery rather than adding spacers until the picture is worse.
 
-### Make the main path louder than everything else
+### One line weight; colour marks the main path
 
-A diagram usually exists to show one path (a request in, an approval out). Draw that path
-at 3–4 px in the primary colour with bold labels, and every other edge at 1 px in a muted
-grey with normal labels; a second accent (amber, say) at the same width marks a main-path
-step that needs attention. At 5 px and above, arrowheads become wedges and two main-path
-edges running side by side merge into one band. Keep the widths in one class file the
-diagrams import, so one edit changes them all, and give the main path its own legend line.
+A diagram usually exists to show one path (a request in, an approval out). Draw every line at
+one thin weight, `stroke-width: 2`, with normal-weight labels, and let the colour carry the
+meaning: the accent for the main path, the quiet grey for every other line, dashes for an
+optional one, and a second accent (a dark orange, say) for a step that needs attention. Thick
+lines and bold line labels look heavy and compete with the names on the boxes. Keep the line
+classes in one file the diagrams import, so one edit changes them all, and give each of them
+its own row in the key.
+
+When the user asks for a heavier path, use 3–4 px: at 5 px and above, arrowheads become wedges
+and two lines running side by side merge into one band.
 
 
 ## Use an icon for actors, not `shape: person`
@@ -296,8 +295,7 @@ already a clear hierarchy.
 ### Two gotchas that bite while styling
 
 - **`stroke-width` must be an integer 0–15.** `stroke-width: 1.5` fails to compile with
-  *expected "stroke-width" to be a number between 0 and 15* — use 1 and 2 to separate quiet
-  from accent *(verified)*.
+  *expected "stroke-width" to be a number between 0 and 15* *(verified)*.
 - **Titles must be `shape: text`, never a markdown heading.** On d2 v0.12.0 or older a
   `|md ### ... |` title with a long dash, an ellipsis or a code span is cut off, and
   `quality.py --deep` reports `markdown-clipped`; see `styling.md` § *Titles, and the
@@ -312,13 +310,13 @@ Copy this rather than inventing per-shape styles. It encodes every rule above:
 ```d2
 classes: {
   actor: { shape: image; icon: ./actor-outline.svg; width: 54; height: 54
-           style: { font-size: 14 } }
-  svc:   { style: { fill: "#ffffff"; stroke: "#7b8794"; border-radius: 6; font-size: 15 } }
-  hot:   { style: { fill: "#eff6ff"; stroke: "#2563eb"; stroke-width: 2; border-radius: 6; bold: true } }
-  store: { shape: cylinder; style: { fill: "#f8fafc"; stroke: "#7b8794" } }
+           style: { font-size: 16; bold: true } }
+  svc:   { style: { fill: "#ffffff"; stroke: "#7b8794"; border-radius: 6; font-size: 16; bold: true } }
+  hot:   { style: { fill: "#eff6ff"; stroke: "#2563eb"; border-radius: 6; font-size: 16; bold: true } }
+  store: { shape: cylinder; style: { fill: "#f8fafc"; stroke: "#7b8794"; font-size: 16; bold: true } }
   zone:  { style: { fill: transparent; stroke: "#8794a6"; stroke-dash: 4; font-size: 13; font-color: "#4b5563" } }
-  flow:  { style: { stroke: "#2563eb"; stroke-width: 2; font-size: 12 } }
-  quiet: { style: { stroke: "#8794a6"; stroke-width: 1; font-size: 12; font-color: "#6b7280" } }
+  flow:  { style: { stroke: "#2563eb"; stroke-width: 2; font-size: 13 } }
+  quiet: { style: { stroke: "#8794a6"; stroke-width: 2; font-size: 13; font-color: "#6b7280" } }
 }
 ```
 

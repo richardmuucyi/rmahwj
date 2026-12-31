@@ -137,6 +137,11 @@ authoring**, because this is the last moment when changing direction is free:
     **When CLAUDE.md, AGENTS.md or the user names an icon source, take every icon from it,
     actors included**, instead of `assets/icons/`. Never draw a stand-in and present it as
     coming from that source; if the source has no icon for something, say so and ask.
+    **Before a product's logo goes in, read its owner's rules** (search for "<product>
+    trademark guidelines" or "brand guidelines"), also when the user hands you the file: some
+    owners allow no use like this without permission, or none beside other logos. Put the link
+    in a comment next to the `icon:` line. If the rules do not allow this use, or you cannot
+    read them, tell the user and draw a plain icon instead.
 
 Keep the proposal proportional. One line for something trivial; the full block when the
 genre is arguable, the theme matters, or there are vectors genuinely worth adding. Do not
@@ -224,6 +229,9 @@ embedded in a Markdown note, keep the `.svg` where the note's image links can re
   common D2 bug and it never raises an error.
 - **Set `direction`** (`right` or `down`) early. It shapes the whole layout, and the
   default rarely suits a wide diagram.
+- **A line that points back is written from the front box:** `A <-> B: replies
+  {target-arrowhead.shape: none}`. `A <- B` is laid out like `B -> A`, so it puts B first and
+  can send the box you wanted on the left to the far right.
 - **Group with containers** rather than styling shapes into implied groups. Containers are
   what the layout engine understands.
 - **Hoist repeated styling into `classes`**, or a glob (`***.style.fill: …`). A diagram
@@ -232,6 +240,12 @@ embedded in a Markdown note, keep the `.svg` where the note's image links can re
   than a bare arrow, and costs one line.
 - **Use `\n`** to break long labels. D2 does not wrap text, and one long label distorts
   the layout around it.
+- **Say each thing once, in plain words.** A line's label is a verb and its object
+  (`emails the invoice`). What its colour or its dashes mean stands in the key (`Not
+  encrypted`, `Optional`) and nowhere else. Explain a term in a few words where it first stands:
+  `purchase orders (POs)`, `Harbour, our image store`. Facts that matter for security stay on
+  the picture, in a label or in the key: whose access is used, what is not checked, what no
+  person reviews.
 - **Title with `shape: text`, not a Markdown heading.** Some Markdown headings are cut off
   without an error (see `references/styling.md`); `shape: text` with `style.font-size` never is.
 
@@ -323,9 +337,10 @@ Criterion 9 (legend honesty) and 11 (container label louder than its nodes) are 
 other check sees. To choose a layout engine, `render.py ... --compare-layouts` writes both and
 picks neither: open both PNGs. Details and edge cases: `references/review.md`.
 
-**e. Dispatch the fresh-eyes reviewer** — always, except for a throwaway probe. Looking at your
-own diagram is the weakest review: it encodes your model, so an error in that model reads as
-correct to you.
+**e. Dispatch the fresh-eyes reviewer, before the user sees the picture** — always, except for
+a throwaway probe. Looking at your own diagram is the weakest review: it encodes your model, so
+an error in that model reads as correct to you. A picture shown for approval is a delivery: a
+label corrected after the user's yes makes it a picture they did not approve, so show it again.
 
 Fill `agents/reviewer.md` and dispatch it with the `Agent` tool, `subagent_type: "Explore"` —
 read-only, and ~24k tokens of base context against ~85k for `general-purpose` (measured),

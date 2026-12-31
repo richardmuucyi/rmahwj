@@ -331,8 +331,39 @@ this is a look-at-the-render defect, not one the harness will hand you.
 
 ## Legends
 
-Declared with the special `d2-legend` variable. Everything inside it becomes a legend
-entry rather than part of the diagram:
+**Put the key inside the drawing, as one row along the bottom.** There it reads as part of the
+diagram. Copy this block to the end of the file, under the last connection, and change the rows
+*(verified: renders clean, nothing overlaps)*:
+
+```d2
+key: "" {
+  near: bottom-center
+  grid-rows: 1
+  horizontal-gap: 48   # also the length of each sample line
+  style: { fill: transparent; stroke: transparent }
+  *: { height: 30; style: { fill: transparent; stroke: transparent; font-size: 13; bold: false } }
+  # a line: from an empty cell straight to its own words
+  a: "" { width: 1 }
+  a-text: "Path of a loan"
+  a -> a-text: { class: flow }
+  b: "" { width: 1 }
+  b-text: "Reminders"
+  b -> b-text: { class: quiet }
+  # a box colour that carries a meaning
+  c: "Our system" { style: { fill: "#eff6ff"; stroke: "#2563eb"; border-radius: 6 } }
+}
+```
+
+Give a row to every line class the diagram uses, and to every box colour that carries a
+meaning. Keep the name `key` and the place at the end: criterion 9 of `quality.py` reads
+everything from that line on as the key. It also lists each box class that has no row; where the
+shape or the label already says what the box is (a cylinder, a person), leave it without one.
+
+### `d2-legend`, the built-in one
+
+It draws a separate titled box beside the diagram, and `quality.py` does not read it, so use it
+only when the user asks for it. It is declared with the special `d2-legend` variable, and
+everything inside it becomes a legend entry rather than part of the diagram:
 
 ```d2
 vars: {
@@ -368,7 +399,6 @@ vars: {
     a -> b: Read path {
       style: {
         stroke: "#1565C0"
-        stroke-width: 3
       }
     }
     a -> b: Async / batch {
@@ -390,9 +420,6 @@ vars: {
   }
 }
 ```
-
-An alternative hand-rolled legend is a container pinned with `near`, which gives more
-layout control at the cost of doing the work yourself.
 
 ---
 
