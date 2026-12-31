@@ -5,6 +5,16 @@
     ],
     "why": "the heading is a list item, which d2 draws lower than it measured, so the box cuts off its lower half"
   },
+  "clipped-bare": {
+    "must_raise": [
+      "markdown-clipped"
+    ],
+    "why": "the same cut-off heading in a Markdown block without a shape, for which d2 draws no background rect"
+  },
+  "bare-clean": {
+    "must_raise": [],
+    "why": "Markdown blocks without a shape that fit their boxes"
+  },
   "icon-over-label": {
     "must_raise": [
       "icon-over-label"

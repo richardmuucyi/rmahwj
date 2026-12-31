@@ -1,0 +1,11 @@
+# VISUAL CONTROL -- must raise `markdown-clipped`.
+# Verified by eye on d2 v0.12.1: the lower half of the heading is sliced off.
+# The same fault as clipped-heading.d2, in a Markdown block without a shape. d2 draws no
+# background rect for such a block, and the reviewer used to take its size from that rect,
+# so it skipped the block and reported nothing.
+title: |md
+  - # d2-diagram render pipeline
+|
+
+src: source.d2
+src -> title

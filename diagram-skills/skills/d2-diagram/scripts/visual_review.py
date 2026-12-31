@@ -107,11 +107,17 @@ PROBE = r"""() => {
   // d2 0.10 stopped using foreignObject: a Markdown block is <text> inside a nested
   // <svg overflow="hidden"> sized to the box, so the overflow is cut off by that svg.
   // A bounding rect ignores clipping, so the group's rect is the content's full extent.
-  // The nested svg's own rect is the union of its contents too, not its viewport: the
-  // box is the background rect d2 draws first inside it, sized to the box.
+  // The nested svg's own rect is the union of its contents too, not its viewport, so the
+  // box is that svg's viewBox put on the page. The background rect d2 draws inside it has
+  // the same size, but only a block with a shape has one.
+  const port = g => {
+    const v = g.parentElement, vb = v.viewBox && v.viewBox.baseVal, m = g.getScreenCTM();
+    if (!m) return null;
+    const r = vb && vb.width ? vb
+        : {x: 0, y: 0, width: v.width.baseVal.value, height: v.height.baseVal.value};
+    return {x: m.a * r.x + m.e, y: m.d * r.y + m.f, w: m.a * r.width, h: m.d * r.height}; };
   for (const g of svg.querySelectorAll('svg > g.md')) {
-    const bg = g.parentElement.querySelector(':scope > rect');
-    const b = bg ? box(bg) : null, gb = box(g);
+    const b = port(g), gb = box(g);
     if (!b || !gb) continue;
     fos.push({kind: 'markdown', box: b,
               content: (g.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60),
@@ -489,14 +495,16 @@ def analyse(data: dict):
                     % (el["kind"], label))
 
     # 2. A Markdown block whose laid-out content is taller than the box it was given.
-    #    This is exactly the clipped-heading bug: D2 measures a Markdown block at
-    #    body-text metrics, so a heading that wraps overflows and `width` will not fix it.
+    #    This is exactly the clipped-heading bug: d2 draws a heading that is the first
+    #    item of the block's opening list lower than it measured it. Up to v0.12.0 a long
+    #    dash, an ellipsis or a code span also made a line wrap in a box one line high.
     for f in fos:
         if f.get("innerH") and f.get("declaredH") and f["innerH"] > f["declaredH"] + SLOP:
             add("CRITICAL", "markdown-clipped",
                 "Markdown block content is %.0fpx tall in a %.0fpx box -- it is clipped. "
-                "Use `shape: text` for a title, or shorten the heading so it fits one "
-                "line. Content: %r" % (f["innerH"], f["declaredH"], f["content"]))
+                "Use `shape: text` for a title; in a list, make a heading in the first item "
+                "bold text, or put it above the list. Content: %r"
+                % (f["innerH"], f["declaredH"], f["content"]))
 
     # 3. An icon drawn over its own label.
     for img in images:

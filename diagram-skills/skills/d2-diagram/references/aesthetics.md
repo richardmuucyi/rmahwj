@@ -298,9 +298,10 @@ already a clear hierarchy.
 - **`stroke-width` must be an integer 0–15.** `stroke-width: 1.5` fails to compile with
   *expected "stroke-width" to be a number between 0 and 15* — use 1 and 2 to separate quiet
   from accent *(verified)*.
-- **Titles must be `shape: text`, never a markdown heading.** A `|md ### ... |` title trips
-  the clipping bug and `quality.py --deep` reports `markdown-clipped`; see
-  `styling.md` § *Titles, and the Markdown heading clipping bug*. A `near: top-center`
+- **Titles must be `shape: text`, never a markdown heading.** On d2 v0.12.0 or older a
+  `|md ### ... |` title with a long dash, an ellipsis or a code span is cut off, and
+  `quality.py --deep` reports `markdown-clipped`; see `styling.md` § *Titles, and the
+  Markdown heading clipping bug*. A `near: top-center`
   title also adds its band to the canvas without rebalancing padding — measured 21% empty
   below versus 14% without it, which is worth a `--pad` trim on a wide diagram.
 

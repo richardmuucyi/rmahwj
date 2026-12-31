@@ -425,8 +425,8 @@ So length is not the cause. In a list, write the first item in bold, or put the 
 the list. On v0.12.0 or older, also keep long dashes, ellipses and code spans out of Markdown
 blocks, or update d2.
 
-`visual_review.py` reports this as `markdown-clipped` only when the block has a shape, such as
-`shape: rectangle`. It says nothing about a bare Markdown block, so look at the picture.
+`visual_review.py` reports this as `markdown-clipped`, for a block with a shape and for one
+without.
 
 For a diagram title, prefer `shape: text`, which sizes correctly at any length:
 

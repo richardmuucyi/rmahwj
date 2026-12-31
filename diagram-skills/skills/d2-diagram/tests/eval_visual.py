@@ -10,6 +10,7 @@ So this corpus is three fixtures with known verdicts, each verified BY EYE when 
 written:
 
     clipped-heading   must raise markdown-clipped   (heading visibly sliced in half)
+    clipped-bare      must raise markdown-clipped   (the same, in a block without a shape)
     icon-over-label   must raise icon-over-label    (icon visibly on top of the label)
     clean             must raise NOTHING            (guards against a trigger-happy probe)
 

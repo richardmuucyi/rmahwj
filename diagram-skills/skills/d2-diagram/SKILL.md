@@ -232,8 +232,8 @@ embedded in a Markdown note, keep the `.svg` where the note's image links can re
   than a bare arrow, and costs one line.
 - **Use `\n`** to break long labels. D2 does not wrap text, and one long label distorts
   the layout around it.
-- **Title with `shape: text`, not a Markdown heading.** A long `# heading` silently clips
-  (see `references/styling.md`); `shape: text` with `style.font-size` never does.
+- **Title with `shape: text`, not a Markdown heading.** Some Markdown headings are cut off
+  without an error (see `references/styling.md`); `shape: text` with `style.font-size` never is.
 
 Keep it minimal at first. Extra styling is cheap to add after you have seen the render;
 un-picking a wrong layout from an over-decorated script is not.

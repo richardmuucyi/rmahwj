@@ -1,6 +1,6 @@
 # D2 syntax reference
 
-Complete declarative syntax for D2 (written against v0.7.1, tested with v0.12.0). Anything marked *(verified)* was tested against
+Complete declarative syntax for D2 (written against v0.7.1, tested with v0.12.1). Anything marked *(verified)* was tested against
 the installed binary rather than taken on the documentation's word.
 
 ## Contents
@@ -233,8 +233,8 @@ bugs *(verified by isolating a plain label against a Markdown one with the same 
 
 For a multi-line node label, use a quoted plain label with `\n`. It gets a proper border,
 centred text, and the line breaks you wrote. Reserve Markdown blocks for standalone panels
-where you actually need lists, bold or code spans — and keep any heading in them short
-(see `styling.md` on heading clipping).
+where you actually need lists, bold or code spans — and never open one with a list whose
+first item is a heading (see `styling.md` on heading clipping).
 
 Swap `md` for a language to get a syntax-highlighted code block:
 
@@ -519,7 +519,7 @@ extra prefixes:
 - `border-*` puts the label on the border itself.
 
 **`near` set to another object's ID works only in TALA**, as do `top` and `left`. TALA is built in
-(v0.10.1 and v0.12.0): pass `--layout tala` (see `cli.md` § Install).
+(v0.10.1, v0.12.0 and v0.12.1): pass `--layout tala` (see `cli.md` § Install).
 
 `width` and `height` work on most shapes but **not containers**, which size to their
 children. ELK and TALA are the exceptions.

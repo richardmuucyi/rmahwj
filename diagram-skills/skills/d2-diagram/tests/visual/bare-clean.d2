@@ -1,0 +1,16 @@
+# VISUAL CONTROL -- must raise NOTHING.
+# Markdown blocks without a shape that fit their boxes: a heading above a list with bold and
+# code in it, and a short note. Guards against a probe that measures such a block wrongly.
+notes: |md
+  # Deployment notes
+  - **Build** the image
+  - Run `migrate` once
+  - Watch the log
+|
+foot: |md
+  Checked by hand
+|
+
+src: source.d2
+src -> notes
+notes -> foot

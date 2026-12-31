@@ -1,6 +1,6 @@
 # D2 CLI, exports and troubleshooting
 
-Reference for driving `d2` (tested with v0.12.0; most measurements first made on v0.7.1), plus the failure modes worth recognising on sight.
+Reference for driving `d2` (tested with v0.12.1; most measurements first made on v0.7.1), plus the failure modes worth recognising on sight.
 
 - [Invocation](#invocation)
 - [Flags](#flags)
@@ -36,7 +36,7 @@ The corollary bites in practice: `d2 in.d2 out.svg | head` makes `$?` the exit s
 |---|---|---|
 | `-t, --theme` | `0` | theme ID; see `styling.md` for the list |
 | `--dark-theme` | unset | theme used when the viewer's browser is in dark mode |
-| `-l, --layout` | `dagre` | `dagre`, `elk` or `tala` (all built in on v0.10.1 and v0.12.0; on an older d2 check `d2 layout`) |
+| `-l, --layout` | `dagre` | `dagre`, `elk` or `tala` (all built in on v0.10.1, v0.12.0 and v0.12.1; on an older d2 check `d2 layout`) |
 | `-s, --sketch` | false | hand-drawn aesthetic |
 | `--pad` | `100` | pixels around the diagram; raise it if you draw a `stroke` frame |
 | `--center` | false | centre the SVG in its viewbox |
@@ -272,10 +272,10 @@ observed to hang indefinitely; the portable tarball above is the reliable
 path. `scripts/render.py` looks in `~/.local/bin`, `C:\Program Files\D2\bin`, `~/go/bin`,
 `/opt/homebrew/bin` and `/usr/local/bin` when `d2` is not already on PATH.
 
-**TALA is built in** *(verified 2026-12-23 on v0.10.1 and v0.12.0)*: `d2 layout` lists `dagre`, `elk` and `tala`, and
+**TALA is built in** *(verified 2026-12-23 on v0.10.1 and v0.12.0, 2027-01-01 on v0.12.1)*: `d2 layout` lists `dagre`, `elk` and `tala`, and
 `d2 --layout tala in.d2 out.svg` needs no separate install. Older versions of these notes called it
 unavailable; on an older `d2`, run `d2 layout` to see whether it is there. What only TALA does, each tried under
-all three engines on v0.12.0:
+all three engines on v0.12.0 and v0.12.1:
 
 | Feature | dagre | elk | tala |
 |---|---|---|---|
