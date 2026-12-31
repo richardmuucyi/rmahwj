@@ -38,9 +38,10 @@ These failures produce no error at all, so recognise them by symptom:
 - **A label vanished in a CJK diagram.** Full-width punctuation is not ASCII punctuation:
   `：` is a different codepoint from `:` and will not separate a label. Use ASCII `:` `;`
   `.` for syntax and reserve full-width forms for the label text.
-- **A Markdown heading is cut in half.** D2 measures a Markdown block at body-text
-  metrics, so a `#` heading long enough to wrap overflows and is clipped — and `width`
-  will not fix it. Use `shape: text` for titles. Details and the isolation table are in
+- **A Markdown heading is cut in half, or the end of the block is missing.** The block opens
+  with a list whose first item is a heading (`- # Render`): make that item bold, or put the
+  heading above the list. On d2 v0.12.0 or older, a long dash, an ellipsis or a code span in
+  the block does it too: update d2. Use `shape: text` for titles. The table of cases is in
   `references/styling.md`.
 - **A node has fill but no border, and its text overflows.** You used a Markdown block as
   a node label. Markdown blocks ignore `stroke` and collapse single newlines — use a

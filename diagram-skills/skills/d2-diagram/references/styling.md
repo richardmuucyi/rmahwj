@@ -398,25 +398,35 @@ layout control at the cost of doing the work yourself.
 
 ## Titles, and the Markdown heading clipping bug
 
-**A long Markdown heading gets clipped.** This is the most likely thing to spoil an
-otherwise good diagram, it produces no error, and it cannot be seen in an ASCII preview —
-you only catch it by looking at the render.
+**A Markdown block that opens with a list whose first item is a heading gets clipped.** The
+heading is drawn about 24px lower than d2 measured it, so the box cuts it in half, or hides
+the last item of a longer list. It produces no error, and it cannot be seen in an ASCII
+preview: you only catch it by looking at the render.
 
-Verified behaviour on v0.7.1: D2 measures a Markdown block's box using body-text metrics,
-so a `#` or `##` heading long enough to wrap overflows the box and its second line is cut
-off. Confirmed by isolation:
+**Up to v0.12.0, a long dash, an ellipsis or a code span did it too.** d2 wrapped such a line
+in a box measured for one line, and the last words were lost. v0.12.1 fixed that. Measured on
+both versions, with dagre and ELK *(verified 2027-01-01)*:
 
-| Block | Result |
-|---|---|
-| `# d2-diagram — render pipeline` | **clipped** |
-| same, plus `width: 600; height: 140` | **still clipped** — width does not re-flow it |
-| `## d2-diagram — render pipeline` | **clipped** — not a heading-level issue |
-| `# Pipeline` (short, fits one line) | fine |
-| `# Deployment notes` + a bullet list | fine — multi-line by *structure* is fine |
-| a long paragraph with no heading | fine — body text measures correctly |
+| Block | v0.12.1 | v0.12.0 |
+|---|---|---|
+| `- # Render`, then more items or none (also `##`, `###` and `1.`) | **clipped** | **clipped** |
+| same, plus `height: 140` | **clipped** | **clipped** |
+| same, plus `width: 600` | fine | **clipped** |
+| `# d2-diagram — render pipeline`, also as `##` | fine | **clipped** |
+| same, plus `width: 600; height: 140` | fine | **clipped** |
+| a heading with an ellipsis (`…`) or a code span | fine | **clipped** |
+| a paragraph with a long dash, no heading | fine | **clipped** |
+| a much longer heading or paragraph without any of these | fine | fine |
+| `- compile`, then `- # Render` (the heading is not the first item) | fine | fine |
+| `# Render` above a bullet list | fine | fine |
+| `- **Render**`, bold in place of a heading | fine | fine |
 
-So the rule is about **wrapping a heading**, not about length or heading level, and
-`width`/`height` are not the fix.
+So length is not the cause. In a list, write the first item in bold, or put the heading above
+the list. On v0.12.0 or older, also keep long dashes, ellipses and code spans out of Markdown
+blocks, or update d2.
+
+`visual_review.py` reports this as `markdown-clipped` only when the block has a shape, such as
+`shape: rectangle`. It says nothing about a bare Markdown block, so look at the picture.
 
 For a diagram title, prefer `shape: text`, which sizes correctly at any length:
 
@@ -432,7 +442,7 @@ title: d2-diagram — render pipeline {
 ```
 
 Use a Markdown block when you actually need Markdown — lists, bold, code spans, links —
-and keep any heading in it short enough to sit on one line.
+and never open it with a list whose first item is a heading.
 
 ## Fonts and non-Latin text
 

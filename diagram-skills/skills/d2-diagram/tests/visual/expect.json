@@ -3,7 +3,7 @@
     "must_raise": [
       "markdown-clipped"
     ],
-    "why": "the heading wraps inside the box d2 chose and its second line is cut off"
+    "why": "the heading is a list item, which d2 draws lower than it measured, so the box cuts off its lower half"
   },
   "icon-over-label": {
     "must_raise": [

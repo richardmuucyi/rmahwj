@@ -9,7 +9,7 @@ than having no reviewer, because it reads as a clean bill of health.
 So this corpus is three fixtures with known verdicts, each verified BY EYE when it was
 written:
 
-    clipped-heading   must raise markdown-clipped   (second line visibly sliced in half)
+    clipped-heading   must raise markdown-clipped   (heading visibly sliced in half)
     icon-over-label   must raise icon-over-label    (icon visibly on top of the label)
     clean             must raise NOTHING            (guards against a trigger-happy probe)
 

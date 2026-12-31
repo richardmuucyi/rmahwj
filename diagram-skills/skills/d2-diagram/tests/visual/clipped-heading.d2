@@ -1,11 +1,11 @@
 # VISUAL CONTROL -- must raise `markdown-clipped`.
-# Verified by eye: the second line of the heading is sliced in half (on d2 v0.9 and v0.10.1;
-# 0.10 draws it as <text> in a nested <svg> instead of a foreignObject, and both are checked).
-# Note that LENGTH is not the discriminator -- a 70-character heading in a wide box
-# does NOT clip, because d2 grows the box to fit. This 29-character one does. What
-# matters is whether the heading ends up wrapping inside the box d2 chose.
+# Verified by eye on d2 v0.12.1: the lower half of the heading is sliced off. v0.12.0 clips it too.
+# The block opens with a list whose first item is a heading. d2 draws that heading about 24px
+# lower than it measured it, so the box cuts it (cases: references/styling.md, "Titles").
+# The control used to be a plain heading with an em dash, which wrapped in a box one line high.
+# d2 v0.12.1 fixed that one, so it no longer clips.
 title: |md
-  # d2-diagram — render pipeline
+  - # d2-diagram render pipeline
 |
 title.shape: rectangle
 
