@@ -13,6 +13,7 @@
 - **Fill the distance.** Bridges, far towers and tree lines sit behind the subject in real photos; take their positions from the map.
 - **Haze on leaf cards** must be multiplied by the leaf's alpha, or distant trees turn ghostly.
 - **Plants must belong to the place.** Check each scanned tree's look against the region.
+- **A cut-out figure keeps its floor.** For a figure on a transparent background, hide the floor from the camera only (`visible_camera = False`, with `is_shadow_catcher` off for that render). `hide_render` also takes away the light the floor bounces up, and whites turn grey.
 - **Buildings: level the camera** and use `shift_y`, so verticals stay vertical.
 
 ## Checking
@@ -39,5 +40,5 @@
 
 ## Speed
 
-- Run one GPU render of a realistic scene at a time. Light cartoon scenes spend their time in Python, not on the GPU, so three can run together. Measured: a 1920 px preview took about 7 s, a full-size crop 2 to 5 s, a 4K final at 200 samples about 30 s.
+- Run one GPU render of a realistic scene at a time. Light cartoon scenes spend their time in Python, not on the GPU, so three can run together. Give each a time limit, and if they hang, run them one after another: three small figures started together were still not done after five minutes, though the same three had taken 27 s in turn (cause not found). Measured: a 1920 px preview took about 7 s, a full-size crop 2 to 5 s, a 4K final at 200 samples about 30 s.
 - Save the `.blend` with heavy scattered layers hidden on screen but on in render, or it is slow to open.
