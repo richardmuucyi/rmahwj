@@ -17,6 +17,7 @@ value needs quoting.
 | `shape sql-table cannot have newlines in label` | `\n` in a table's own label | keep it on one line, or put the qualifier in a `shape: text` node beside it |
 | `reserved field Link does not accept composite` | the key is a reserved keyword, and keys are case-insensitive, so `Link` is `link` (list in `references/syntax.md`) | rename the key (`link_rec: Link { … }`) or quote it (`"Link": { … }`) |
 | `shape "sequence_diagram" uses the legacy sequence rules` (a warning) | the old sequence form, which d2 v1.0 removes | `layout: sequence`, plus the groups, notes and numbers: `references/diagram-types.md` § *Moving an old file to this form* |
+| `"grid-rows" is deprecated` (a warning, from v0.12.2), also for `grid-columns` and the gaps | the old grid form, which d2 v1.0 removes | `layout: grid { rows: 3; columns: 3 }`; mind the fill order: `references/diagram-types.md` § *Grid diagrams* |
 | `place messages inside a named branch` | a message sits directly in a `branched: true` group | move it into one of the branches, or out of the group |
 | `failed to install Playwright` | PNG/PDF/PPTX/GIF was requested | export SVG — see below |
 
@@ -53,8 +54,9 @@ These failures produce no error at all, so recognise them by symptom:
   dead URL is not an error — verify with `curl` before using it.
 - **A legend shows rectangles instead of lines.** Legend entries must be *connections*,
   not shapes (`references/styling.md`).
-- **A table-style grid is scrambled.** `grid-columns` alone fills column-wise; declare
-  `grid-rows` first (`references/diagram-types.md`).
+- **A table-style grid is scrambled.** It uses the old `grid-columns` alone, which fills
+  column-wise. Write `layout: grid { columns: 3 }`, which fills row by row
+  (`references/diagram-types.md`).
 - **The flow appears to run backwards.** A grid container mid-flow is ranked as its own
   component, so `lb -> zones.aza.appa` never orders `zones` after `lb` — both engines park
   it beside the chain and the arrows read upward. Edge to the **container**

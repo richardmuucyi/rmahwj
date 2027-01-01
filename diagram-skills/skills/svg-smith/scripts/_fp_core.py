@@ -254,24 +254,20 @@ def bent_limb(p0, p1, p2, w0: float, w1: float, w2: float,
         j0p = (p1[0] - u0[0] * r1 * 0.44 + n0[0] * r1, p1[1] - u0[1] * r1 * 0.44 + n0[1] * r1)
         j1p = (p1[0] + u1[0] * r1 * 0.44 + n1[0] * r1, p1[1] + u1[1] * r1 * 0.44 + n1[1] * r1)
         jp_ctrl = (p1[0] + bx * r1 * min(1.38, miter * 1.06), p1[1] + by * r1 * min(1.38, miter * 1.06))
-        p_outer = True
     else:              # '+' is the INNER crease: small smooth fillet instead of a sharp geometric V-pinch
         j0p = (p1[0] - u0[0] * r1 * 0.34 + n0[0] * r1, p1[1] - u0[1] * r1 * 0.34 + n0[1] * r1)
         j1p = (p1[0] + u1[0] * r1 * 0.34 + n1[0] * r1, p1[1] + u1[1] * r1 * 0.34 + n1[1] * r1)
         jp_ctrl = (p1[0] + bx * r1 * min(1.02, 1.0 / max(0.70, cos_half)), p1[1] + by * r1 * min(1.02, 1.0 / max(0.70, cos_half)))
-        p_outer = True
 
     # Side '-' mid junction
     if cross > 0.05:   # '-' is the OUTER side of the bend
         j0n = (p1[0] - u0[0] * r1 * 0.44 - n0[0] * r1, p1[1] - u0[1] * r1 * 0.44 - n0[1] * r1)
         j1n = (p1[0] + u1[0] * r1 * 0.44 - n1[0] * r1, p1[1] + u1[1] * r1 * 0.44 - n1[1] * r1)
         jn_ctrl = (p1[0] - bx * r1 * min(1.38, miter * 1.06), p1[1] - by * r1 * min(1.38, miter * 1.06))
-        n_outer = True
     else:              # '-' is the INNER crease: small smooth fillet instead of a sharp V-pinch
         j0n = (p1[0] - u0[0] * r1 * 0.34 - n0[0] * r1, p1[1] - u0[1] * r1 * 0.34 - n0[1] * r1)
         j1n = (p1[0] + u1[0] * r1 * 0.34 - n1[0] * r1, p1[1] + u1[1] * r1 * 0.34 - n1[1] * r1)
         jn_ctrl = (p1[0] - bx * r1 * min(1.02, 1.0 / max(0.70, cos_half)), p1[1] - by * r1 * min(1.02, 1.0 / max(0.70, cos_half)))
-        n_outer = True
 
     def _cubic_seg(a, b, n, bulge, t_peak=0.40):
         t1, t2 = t_peak * 0.8, min(0.86, t_peak + 0.34)
@@ -281,13 +277,9 @@ def bent_limb(p0, p1, p2, w0: float, w1: float, w2: float,
 
     # Build '+' edge from a0p -> joint -> a2p
     d = f"M{f(a0p[0])} {f(a0p[1])}"
-    if p_outer:
-        d += _cubic_seg(a0p, j0p, n0, bulge0[0])
-        d += f"Q{f(jp_ctrl[0])} {f(jp_ctrl[1])} {f(j1p[0])} {f(j1p[1])}"
-        d += _cubic_seg(j1p, a2p, n1, bulge1[0], t_peak=0.35)
-    else:
-        d += _cubic_seg(a0p, jp, n0, bulge0[0])
-        d += _cubic_seg(jp, a2p, n1, bulge1[0], t_peak=0.35)
+    d += _cubic_seg(a0p, j0p, n0, bulge0[0])
+    d += f"Q{f(jp_ctrl[0])} {f(jp_ctrl[1])} {f(j1p[0])} {f(j1p[1])}"
+    d += _cubic_seg(j1p, a2p, n1, bulge1[0], t_peak=0.35)
 
     # End cap at p2
     if round_end and r2 > 0.1:
@@ -297,13 +289,9 @@ def bent_limb(p0, p1, p2, w0: float, w1: float, w2: float,
 
     # Build '-' edge back from a2n -> joint -> a0n
     n0m, n1m = (-n0[0], -n0[1]), (-n1[0], -n1[1])
-    if n_outer:
-        d += _cubic_seg(a2n, j1n, n1m, bulge1[1], t_peak=0.65)
-        d += f"Q{f(jn_ctrl[0])} {f(jn_ctrl[1])} {f(j0n[0])} {f(j0n[1])}"
-        d += _cubic_seg(j0n, a0n, n0m, bulge0[1], t_peak=0.60)
-    else:
-        d += _cubic_seg(a2n, jn, n1m, bulge1[1], t_peak=0.65)
-        d += _cubic_seg(jn, a0n, n0m, bulge0[1], t_peak=0.60)
+    d += _cubic_seg(a2n, j1n, n1m, bulge1[1], t_peak=0.65)
+    d += f"Q{f(jn_ctrl[0])} {f(jn_ctrl[1])} {f(j0n[0])} {f(j0n[1])}"
+    d += _cubic_seg(j0n, a0n, n0m, bulge0[1], t_peak=0.60)
 
     # Start cap at p0
     if round_start and r0 > 0.1:

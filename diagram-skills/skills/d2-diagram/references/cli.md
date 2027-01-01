@@ -36,7 +36,7 @@ The corollary bites in practice: `d2 in.d2 out.svg | head` makes `$?` the exit s
 |---|---|---|
 | `-t, --theme` | `0` | theme ID; see `styling.md` for the list |
 | `--dark-theme` | unset | theme used when the viewer's browser is in dark mode |
-| `-l, --layout` | `dagre` | `dagre`, `elk` or `tala` (all built in on v0.10.1, v0.12.0 and v0.12.1; on an older d2 check `d2 layout`) |
+| `-l, --layout` | `dagre` | `dagre`, `elk` or `tala` (all built in on v0.10.1 and later; on an older d2 check `d2 layout`) |
 | `-s, --sketch` | false | hand-drawn aesthetic |
 | `--pad` | `100` | pixels around the diagram; raise it if you draw a `stroke` frame |
 | `--center` | false | centre the SVG in its viewbox |

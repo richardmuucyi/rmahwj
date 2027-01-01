@@ -447,6 +447,8 @@ _COMMENT = re.compile(r"""^((?:[^"'#\n]|"[^"\n]*"|'[^'\n]*')*)#.*$""", re.M)
 # The two ways a source declares a sequence diagram: `layout: sequence` (d2 0.12 on) and the
 # older `shape: sequence_diagram`. Not `shape: sequence-diagram-checkpoint`, a mark inside one.
 SEQUENCE_DECL = r"(?:layout\s*:\s*[\"']?sequence|shape\s*:\s*[\"']?sequence[_-]diagram)\b(?!-)"
+# Likewise a grid: `layout: grid`, or the old keys on the container, which d2 v1.0 removes.
+GRID_DECL = r"(?:layout\s*:\s*[\"']?grid\b(?!-)|\bgrid-(?:rows|columns)\s*:)"
 
 
 def strip_comments(text: str) -> str:
@@ -513,7 +515,7 @@ def layout_kind(src: Path) -> str:
     text = strip_comments(src.read_text(encoding="utf-8", errors="replace"))
     if is_sequence(text):
         return "a sequence diagram"
-    if re.search(r"\bgrid-(?:rows|columns)\s*:", text):
+    if re.search(GRID_DECL, text):
         return "grid"
     return "this diagram"
 

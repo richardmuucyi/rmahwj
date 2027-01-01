@@ -338,8 +338,10 @@ diagram. Copy this block to the end of the file, under the last connection, and 
 ```d2
 key: "" {
   near: bottom-center
-  grid-rows: 1
-  horizontal-gap: 48   # also the length of each sample line
+  layout: grid {
+    rows: 1
+    horizontal-gap: 48   # also the length of each sample line
+  }
   style: { fill: transparent; stroke: transparent }
   *: { height: 30; style: { fill: transparent; stroke: transparent; font-size: 13; bold: false } }
   # a line: from an empty cell straight to its own words
@@ -432,9 +434,9 @@ preview: you only catch it by looking at the render.
 
 **Up to v0.12.0, a long dash, an ellipsis or a code span did it too.** d2 wrapped such a line
 in a box measured for one line, and the last words were lost. v0.12.1 fixed that. Measured on
-both versions, with dagre and ELK *(verified 2027-01-01)*:
+all three versions, with dagre and ELK *(verified 2027-01-02)*:
 
-| Block | v0.12.1 | v0.12.0 |
+| Block | v0.12.1, v0.12.2 | v0.12.0 |
 |---|---|---|
 | `- # Render`, then more items or none (also `##`, `###` and `1.`) | **clipped** | **clipped** |
 | same, plus `height: 140` | **clipped** | **clipped** |
@@ -450,7 +452,8 @@ both versions, with dagre and ELK *(verified 2027-01-01)*:
 
 So length is not the cause. In a list, write the first item in bold, or put the heading above
 the list. On v0.12.0 or older, also keep long dashes, ellipses and code spans out of Markdown
-blocks, or update d2.
+blocks, or update d2. Since v0.12.1 a `width` on a Markdown block also works: the text wraps to it
+and the box grows taller. v0.12.0 ignored it.
 
 `visual_review.py` reports this as `markdown-clipped`, for a block with a shape and for one
 without.

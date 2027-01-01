@@ -530,7 +530,7 @@ extra prefixes:
 - `border-*` puts the label on the border itself.
 
 **`near` set to another object's ID works only in TALA**, as do `top` and `left`. TALA is built in
-(v0.10.1, v0.12.0 and v0.12.1): pass `--layout tala` (see `cli.md` § Install).
+(v0.10.1 and later): pass `--layout tala` (see `cli.md` § Install).
 
 `width` and `height` work on most shapes but **not containers**, which size to their
 children. ELK and TALA are the exceptions.

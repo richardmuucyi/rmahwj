@@ -283,34 +283,38 @@ objects.disk -> disks.id
 
 ## Grid diagrams
 
-`grid-rows` and `grid-columns` impose a structured grid, bypassing the layout engine.
+`layout: grid` imposes a structured grid, bypassing the layout engine.
 
 ```d2
-grid-rows: 3
+layout: grid { rows: 3 }
 Executive
 Legislative
 Judicial
 ```
 
-- Setting only one of the two lets cells expand to fill.
-- Setting both makes **the one declared first dominant** — it decides the fill order.
+- Give it `rows`, `columns` or both. Setting only one of the two lets cells expand to fill.
+- It fills **row by row**, whichever you give, so a table can be written the way it is read.
+  `flow: column` fills down the columns instead.
 
-**The trap: `grid-columns` on its own fills COLUMN-wise.** Declaring a table header row
-followed by data rows under a bare `grid-columns: 7` scatters your header down the first
-column instead of across the top — and it looks deliberate, so it is easy to miss.
-Verified behaviour with `A1;A2;A3` then `B1;B2;B3`:
+**The old form sets `grid-rows`, `grid-columns` and `grid-gap` on the container itself.** It
+still draws, but d2 v0.12.2 warns about it and v1.0 removes it. In it, `grid-columns` on its own
+fills COLUMN-wise: a table's header row ends up down the first column, and that looks deliberate,
+so it is easy to miss. To move an old file without changing its picture *(both forms drawn with
+v0.12.0, v0.12.1 and v0.12.2)*:
 
-| Declaration | Fill order |
-|---|---|
-| `grid-columns: 3` | column-wise — **scrambles a row-major table** |
-| `grid-rows: 2` | row-wise |
-| `grid-rows` then `grid-columns` | row-wise |
-| `grid-columns` then `grid-rows` | column-wise |
+| Old form | Fill order | The same picture in the new form |
+|---|---|---|
+| `grid-columns: 3` | column-wise — **scrambles a row-major table** | `layout: grid { columns: 3; flow: column }` |
+| `grid-rows: 2` | row-wise | `layout: grid { rows: 2 }` |
+| `grid-rows: 2`, then `grid-columns: 3` | row-wise | `layout: grid { rows: 2; columns: 3 }` |
+| `grid-columns: 3`, then `grid-rows: 2` | column-wise | `layout: grid { columns: 3; rows: 2; flow: column }` |
 
-For a table written row by row, declare **`grid-rows` first**.
-- Gaps: `grid-gap`, or `vertical-gap` / `horizontal-gap` which override it. `grid-gap: 0`
-  produces solid tables and maps.
-- A gap is also added around the grid's own edge: `grid-gap: 120` leaves 120 px above the first row
+A grid inside a grid, or one with only `horizontal-gap` or only `vertical-gap` set, can move by up to
+20 px: look at the render.
+
+- Gaps: `gap`, or `vertical-gap` / `horizontal-gap` which override it, all inside the
+  `layout: grid` block. `gap: 0` produces solid tables and maps.
+- A gap is also added around the grid's own edge: `gap: 120` leaves 120 px above the first row
   and beside the first column, an empty band under a title when the grid has no visible border. To
   set rows far apart without it, put an invisible row between them (`top` and `left` are reserved
   words, so name the rows otherwise):
@@ -319,11 +323,10 @@ For a table written row by row, declare **`grid-rows` first**.
   classes: { bare: { style: { fill: transparent; stroke: transparent } } }
   rows: "" {
     class: bare
-    grid-columns: 1
-    grid-gap: 0
-    first: "" { class: bare; grid-rows: 1; horizontal-gap: 40; vertical-gap: 0; a: Loans; b: Returns }
+    layout: grid { columns: 1; gap: 0 }
+    first: "" { class: bare; layout: grid { rows: 1; horizontal-gap: 40; vertical-gap: 0 }; a: Loans; b: Returns }
     space: "" { width: 10; height: 80; style.opacity: 0 }
-    second: "" { class: bare; grid-rows: 1; horizontal-gap: 40; vertical-gap: 0; c: Shelf; d: Repairs }
+    second: "" { class: bare; layout: grid { rows: 1; horizontal-gap: 40; vertical-gap: 0 }; c: Shelf; d: Repairs }
   }
   ```
 - Elements in a column share a width and elements in a row share a height, so one long
@@ -375,7 +378,7 @@ down through the levels.
 | Who calls whom, in what order | `layout: sequence` | n/a — self-laid-out |
 | Database schema, entity relationships | `sql-table` | **elk** (row-exact routing) |
 | Code structure, types, inheritance | `class` | elk |
-| Deployment matrix, org grid, a table | `grid-rows`/`grid-columns` | n/a — grid controls it |
+| Deployment matrix, org grid, a table | `layout: grid` | n/a — grid controls it |
 | The same system at several zoom levels | `layers` | any |
 | One system in normal vs failure mode | `scenarios` | any |
 | A process unfolding over time | `steps` | any |

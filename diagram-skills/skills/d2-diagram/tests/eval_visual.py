@@ -11,12 +11,19 @@ written:
 
     clipped-heading   must raise markdown-clipped   (heading visibly sliced in half)
     clipped-bare      must raise markdown-clipped   (the same, in a block without a shape)
+    planted-clip      must raise markdown-clipped   (a sound block, cut short by this suite)
     icon-over-label   must raise icon-over-label    (icon visibly on top of the label)
     clean             must raise NOTHING            (guards against a trigger-happy probe)
 
 The `clean` fixture is not padding. An earlier version of the probe treated stroke-only
 connection paths as shape outlines and so reported every edge label as overflowing its
 shape -- three false positives on a diagram with nothing wrong with it.
+
+The two clipped ones rest on a d2 bug, so they go red when d2 fixes it. d2 v0.12.1 did that to an
+earlier sample, and it looked like a broken reviewer. `planted-clip` needs no bug: d2 draws a sound
+block, the reviewer must pass it, then the box is cut short in that same SVG (`plant` in
+expect.json) and the reviewer must object. The markup is still d2's own, so a selector that stops
+matching turns it red.
 
 After the fixtures come two controls for runs that overlap. On 2027-01-01 two runs shared one
 browser session, and one of them printed a clean report under its own diagram's name with the
@@ -36,6 +43,7 @@ import argparse
 import contextlib
 import io
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -45,6 +53,27 @@ HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent
 VISUAL = HERE / "visual"
 WORK = HERE / "_out" / "_visual"
+
+
+# A Markdown block as d2 0.9 and later draws it: a nested <svg overflow="hidden"> with the
+# box size, then a background <rect> of the same size, then the text.
+_MD_BOX = re.compile(
+    r'(<svg [^>]*?height=")([\d.]+)("[^>]*?viewBox="0 0 [\d.]+ )([\d.]+)'
+    r'("[^>]*?overflow="hidden"[^>]*><rect [^>]*?height=")([\d.]+)(")')
+
+
+def plant(svg: Path, fault: dict) -> str:
+    """Put `fault` into a rendered SVG. Returns what went wrong, or "" when it is in."""
+    height = fault["markdown_box_height"]
+    text = svg.read_text(encoding="utf-8")
+    boxes = _MD_BOX.findall(text)
+    if len(boxes) != 1:
+        return "found %d Markdown boxes to shorten, expected 1 -- d2's markup changed" % len(boxes)
+    if float(boxes[0][1]) <= height:
+        return "the box is only %spx tall, so %spx cuts nothing" % (boxes[0][1], height)
+    svg.write_text(_MD_BOX.sub(r"\g<1>%s\g<3>%s\g<5>%s\g<7>" % ((height,) * 3), text),
+                   encoding="utf-8", newline="\n")
+    return ""
 
 
 def review(svg, *more):
@@ -131,7 +160,19 @@ def main() -> int:
 
         stdout, stderr = review(out).communicate()
         try:
-            report = alone[name] = json.loads(stdout)
+            report = json.loads(stdout)
+            if "plant" in spec:
+                # Sound before the fault, or the finding below proves nothing about it.
+                early = sorted({f["check"] for f in report["findings"]} & set(spec["must_raise"]))
+                why = ("raised %s before the fault was planted" % early if early
+                       else plant(out, spec["plant"]))
+                if why:
+                    print("FAIL  " + name + " -- " + why)
+                    ok = False
+                    continue
+                stdout, stderr = review(out).communicate()
+                report = json.loads(stdout)
+            alone[name] = report
         except Exception:
             print("FAIL  " + name + " -- reviewer produced no report")
             if args.verbose:

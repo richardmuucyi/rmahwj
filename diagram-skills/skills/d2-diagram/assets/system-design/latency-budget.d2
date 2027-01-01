@@ -1,8 +1,8 @@
 # Where the time goes, and how much traffic ever gets that far.
 #
-# GRID TRAP: `grid-rows` is declared FIRST. Whichever is declared first decides the fill
-# order, and `grid-columns` alone fills COLUMN-wise -- which would scatter this header row
-# down the first column while still looking deliberate.
+# GRID: `layout: grid` fills row by row. The old form, `grid-columns` alone, filled
+# COLUMN-wise -- which would scatter this header row down the first column while still
+# looking deliberate.
 #
 # Figures are order-of-magnitude design targets for capacity planning, not measurements.
 
@@ -61,9 +61,7 @@ title: "The latency budget -- and the funnel that protects it" {
 }
 
 grid: "" {
-  grid-rows: 9
-  grid-columns: 4
-  grid-gap: 0
+  layout: grid { rows: 9; columns: 4; gap: 0 }
 
   h1: Hop {class: h}
   h2: Typical {class: h}

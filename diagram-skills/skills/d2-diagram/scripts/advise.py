@@ -103,8 +103,8 @@ GENRES = [
                       "who owns what", "raci", "coverage matrix"],
         "signals_1": ["matrix", "grid", "table", "roster", "checklist", "status",
                       "spreadsheet", "columns"],
-        "watch": "Declare grid-rows FIRST for a row-major table; grid-columns alone "
-                 "fills column-wise and scrambles a header row.",
+        "watch": "Write layout: grid { rows; columns }, which fills row by row. The old "
+                 "grid-columns alone fills column-wise and scrambles a header row.",
     },
     {
         "type": "layers",
@@ -267,7 +267,7 @@ TYPE_THEME_RULES = {
                   "reason": "Terminal upper-cases member names and return types."},
     "grid":      {"discourage": [300, 301],
                   "reason": "Terminal puts a dotted fill-pattern on containers, which "
-                            "fights a grid-gap: 0 solid table."},
+                            "fights a solid table (gap: 0)."},
     "layers":    {"prefer": [303],
                   "reason": "C4 theme, if the layers really are C4 levels."},
 }

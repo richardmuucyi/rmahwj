@@ -171,7 +171,7 @@ def label_sizes(svg: Path):
 # block opening (`key: label {`) and a block closing. The declarations come first because
 # `layout: sequence {numbered: false}` is one that opens a block of its own.
 _BLOCK_TOKENS = re.compile(
-    r"(?:(?P<pre>[\w.\-]+)\.)?(?:(?P<seq>" + render.SEQUENCE_DECL + r")[\"']?|\bgrid-(?:rows|columns)\s*:)"
+    r"(?:(?P<pre>[\w.\-]+)\.)?(?:(?P<seq>" + render.SEQUENCE_DECL + r")|" + render.GRID_DECL + r")[\"']?"
     r"(?P<opens>\s*\{)?"
     r"|(?P<open>(?P<key>[\w.\-]+)\s*(?::\s*(?:\"[^\"\n]*\"|'[^'\n]*'|[^{}\n;\"']*))?\s*\{)"
     r"|(?P<close>\})")

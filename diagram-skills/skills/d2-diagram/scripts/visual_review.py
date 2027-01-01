@@ -503,7 +503,8 @@ def analyse(data: dict):
             add("CRITICAL", "markdown-clipped",
                 "Markdown block content is %.0fpx tall in a %.0fpx box -- it is clipped. "
                 "Use `shape: text` for a title; in a list, make a heading in the first item "
-                "bold text, or put it above the list. Content: %r"
+                "bold text, or put it above the list. d2 v0.12.0 and older also clip a long dash, "
+                "an ellipsis or a code span: update d2. Content: %r"
                 % (f["innerH"], f["declaredH"], f["content"]))
 
     # 3. An icon drawn over its own label.

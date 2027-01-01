@@ -1,0 +1,15 @@
+# VISUAL CONTROL -- must raise `markdown-clipped`, once its fault is planted.
+# d2 draws this block correctly, 114px tall. eval_visual.py then cuts the box to 90px in the
+# rendered SVG (`plant` in expect.json), which slices "Overview" in half. Verified by eye.
+# clipped-heading.d2 and clipped-bare.d2 rest on a d2 bug, and go red on the day d2 fixes it,
+# as the older sample did with v0.12.1. This one does not: if it is still green then, the
+# reviewer is fine, and only those two samples and the table in styling.md are out of date.
+# Two headings, not one long one: the second line must not depend on where d2 wraps.
+title: |md
+  # Render pipeline
+  ## Overview
+|
+title.shape: rectangle
+
+src: source.d2
+src -> title

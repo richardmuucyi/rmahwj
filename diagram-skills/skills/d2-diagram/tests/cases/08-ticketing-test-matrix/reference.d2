@@ -1,11 +1,9 @@
 # L8 -- a grid bypasses the layout engine entirely.
-# THE TRAP: `grid-columns` on its own fills COLUMN-wise, which scatters a header row
-# down the first column and still looks deliberate. For a table written row by row,
-# declare `grid-rows` FIRST -- whichever is declared first decides the fill order.
+# `layout: grid` fills row by row, so a table can be written the way it is read.
+# THE TRAP is in the old form: `grid-columns` on its own fills COLUMN-wise, which scatters
+# a header row down the first column and still looks deliberate.
 matrix: Ticket booking test status {
-  grid-rows: 4
-  grid-columns: 4
-  grid-gap: 0
+  layout: grid { rows: 4; columns: 4; gap: 0 }
 
   h1: Scenario
   h2: Staging

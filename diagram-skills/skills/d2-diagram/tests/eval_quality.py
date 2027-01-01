@@ -29,7 +29,7 @@ Five more, added 2027-01-01 when criterion 9 failed every key that left out a pl
 check people mute, which is how criterion 4 nearly ended up condemning every
 sequence diagram in the corpus.
 
-Criterion 11 (container labels quieter than their nodes) has five more, added 2026-10-18
+Criterion 11 (container labels quieter than their nodes) has seven more, five added 2026-10-18
 when the genre gallery showed d2's 28px container default on three of seven genres:
 
     hierarchy-inverted          must WARN  a 28px container label over 16px nodes
@@ -37,6 +37,8 @@ when the genre gallery showed d2's 28px container default on three of seven genr
     hierarchy-wrapper-key       must WARN  a sequence wrapper showing its bare key "seq"
     hierarchy-wrapper-labelled  must PASS  the same wrapper with a real label, which is a title
     hierarchy-grid-blank        must PASS  a grid wrapper labelled "", which draws no label
+    hierarchy-grid-layout       must PASS  a grid in the `layout: grid` form, labelled: the label is its title
+    hierarchy-grid-old-keys     must PASS  the same grid in the old `grid-rows` form
 
 Three more hold criteria 4 and 11 to what a sequence diagram is, added 2026-12-23 when d2's
 `layout: sequence` form was scored as a flowchart:

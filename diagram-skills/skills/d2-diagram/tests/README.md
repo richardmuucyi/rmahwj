@@ -31,7 +31,7 @@ break at rung N tells you which capability regressed.
 | 5 | Booking app token handshake | `layout: sequence` | flat scope; declaration order *is* the layout; an unmarked group becoming an actor |
 | 6 | Library lending schema | `sql-table`, crow's foot | dagre attaching FKs to the table, not the row |
 | 7 | Shop integrations + legend | legend, tooltips, links | a legend of coloured rectangles that explain nothing |
-| 8 | Ticketing test matrix | `grid-rows` / `grid-columns` | column-wise fill scrambling a row-major table |
+| 8 | Ticketing test matrix | `layout: grid` | column-wise fill scrambling a row-major table |
 | 9 | Station degraded mode | `scenarios` | multi-board writing a directory, not a file |
 | 10 | Library lending C4 | `layers`, cross-board links, `d2-config` | layers inheriting nothing; config not travelling |
 
@@ -155,7 +155,7 @@ renders on the right ground; only looking proves its labels can be read.
 Most of the suites carry a case designed to **fail**, because a suite where nothing
 can fail is not testing anything: `run_harness.py`'s `_neg-01`/`_neg-02` (a diagram that
 must not compile, and one that compiles while drawing the wrong graph), `eval_visual.py`'s
-clipped-heading, clipped-bare, icon-over-label, edge-over-label, edge-through-card,
+clipped-heading, clipped-bare, planted-clip (whose fault the suite plants itself), icon-over-label, edge-over-label, edge-through-card,
 edge-over-edge and edge-crossing fixtures (with `bare-clean`, `sequence-clean`,
 `invisible-edge-clean` and `edge-crossing-fixed`, which must stay quiet, `crossing-clean`, which must raise edge-crossing but not
 edge-over-edge, and `crossing-labelled`, which must not take a line's own label for a card), and its page of

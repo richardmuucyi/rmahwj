@@ -11,6 +11,15 @@
     ],
     "why": "the same cut-off heading in a Markdown block without a shape, for which d2 draws no background rect"
   },
+  "planted-clip": {
+    "plant": {
+      "markdown_box_height": 90
+    },
+    "must_raise": [
+      "markdown-clipped"
+    ],
+    "why": "eval_visual.py cuts the 114px box d2 drew to 90px, so the second heading is sliced in half"
+  },
   "bare-clean": {
     "must_raise": [],
     "why": "Markdown blocks without a shape that fit their boxes"
