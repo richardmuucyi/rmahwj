@@ -1,0 +1,12 @@
+# CONTROL: a pale yellow box with a grey border, and nothing yellow in the key.
+# Criterion 9 must FAIL, and name that box alone: the white `card` needs no row.
+...@_plain
+api: API {class: card}
+psp: Provider {class: tinted}
+api -> psp: authorises {class: flow}
+key: "" {
+  near: bottom-center
+  a: ""
+  a-text: "Path of an order"
+  a -> a-text: {class: flow}
+}

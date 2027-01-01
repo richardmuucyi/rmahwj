@@ -1,0 +1,21 @@
+# CONTROL: white and grey boxes have no row, because their look says nothing to decode.
+# Criterion 9 must PASS. `round` sets no colour, so it is drawn in the theme's own, which are
+# no mark either; the key's cells are transparent, or they would show the same blue. `zone-eu`
+# is a frame around boxes, which needs no row whatever its look, like `zone`. `data-box` also
+# holds the reading of a class name with a hyphen.
+...@_plain
+api: API {class: card}
+db: Orders {class: data-box}
+eu: Europe {class: zone-eu
+  mail: Mail {class: round}
+}
+api -> db: writes {class: flow}
+api -> eu.mail: sends {class: flow}
+key: "" {
+  near: bottom-center
+  style: {fill: transparent; stroke: transparent}
+  *: {style: {fill: transparent; stroke: transparent}}
+  a: ""
+  a-text: "Path of an order"
+  a -> a-text: {class: flow}
+}

@@ -17,7 +17,7 @@ clean run for a finished diagram.
     7  It answers one question            a title exists and is specific        partly
    10  Actors are icons, not person      shape: person / c4-person usage        yes
     8  It is honest                       estimates marked, sources dated       NO -- you
-    9  The legend tells the truth         rows vs classes used in the body      yes
+    9  The legend tells the truth         rows vs the lines and colours drawn   yes
    11  Container labels stay quiet        label font sizes read from the SVG    yes
 
 Thresholds are not arbitrary; each is noted with where it came from. They are defaults,
@@ -36,6 +36,7 @@ Exit 0 if no criterion FAILED (warnings are allowed), 1 otherwise.
 from __future__ import annotations
 
 import argparse
+import colorsys
 import json
 import re
 import subprocess
@@ -126,29 +127,38 @@ def text_shape_labels(svg: Path):
     return [s for s in (_plain(m.group(1)) for m in found) if s]
 
 
-def label_sizes(svg: Path):
-    """Each object's own label, as {id: (font size in px, text)}, read from the render.
+def drawn_objects(svg: Path):
+    """Every shape and connection in the render, as (id, its `class:` names, its markup).
 
-    d2 writes every object as a flat group whose class carries its base64 ID, holding a
-    `<g class="shape">` and then the object's own `<text>`. An object with no label (a
-    `""` wrapper) has no <text>, so each search stops at the next object's group: an
-    unbounded search picked up the NEXT object's label instead. Verified on d2 0.7.1
-    (2026-10-18): a container reads 28 and its nodes 16 under theme 0.
+    d2 writes every object as a flat group whose class carries its base64 ID and then the
+    author's class names, holding a `<g class="shape">` and the object's own `<text>`. An
+    object with no label (a `""` wrapper) has no <text>, so the markup stops at the next
+    object's group: an unbounded search picked up the NEXT object's label instead.
     """
     try:
         text = svg.read_text(encoding="utf-8", errors="replace")
     except OSError:
-        return {}
+        return []
     marks = []
     for m in re.finditer(r'<g class="([^"]+)"', text):
-        for token in m.group(1).split():
+        names = m.group(1).split()
+        for token in names:
             dec = render.decode_id(token) if token != "shape" else None
             if dec:
-                marks.append((m.start(), dec))  # decode_id unescapes, the same as svg_inventory
+                # decode_id unescapes, the same as svg_inventory
+                marks.append((m.start(), dec, {n for n in names if n != token}))
                 break
+    ends = [start for start, _, _ in marks[1:]] + [len(text)]
+    return [(oid, names, text[start:end]) for (start, oid, names), end in zip(marks, ends)]
+
+
+def label_sizes(svg: Path):
+    """Each object's own label, as {id: (font size in px, text)}, read from the render.
+
+    Verified on d2 0.7.1 (2026-10-18): a container reads 28 and its nodes 16 under theme 0.
+    """
     sizes = {}
-    for i, (start, oid) in enumerate(marks):
-        seg = text[start:marks[i + 1][0] if i + 1 < len(marks) else len(text)]
+    for oid, _, seg in drawn_objects(svg):
         tm = re.search(r"<text\b([^>]*)>(.*?)</text>", seg, re.S)
         fs = tm and (re.search(r"font-size:\s*([\d.]+)px", tm.group(1))
                      or re.search(r'font-size="([\d.]+)"', tm.group(1)))
@@ -189,8 +199,89 @@ def wrappers(src_text: str) -> dict:
 
 
 # Container styling is structural chrome, not a node class, so it needs no legend
-# row -- the reference decks legend their node classes and never their borders.
+# row -- the reference decks legend their node classes and never their borders. A variant
+# such as `zone-eu` counts as its first word.
 LEGEND_EXEMPT = {"group", "note", "zone", "boundary", "container"}
+
+
+NEUTRAL_NAMES = re.compile(r"none|transparent|white|whitesmoke|gainsboro|silver|black"
+                           r"|(?:light|dark|dim|slate|lightslate|darkslate)?gr[ae]y")
+
+
+def _hls(colour: str):
+    """(hue 0-1, lightness, saturation, spread 0-255) of a #hex colour, or None."""
+    m = re.fullmatch(r"#([0-9a-f]{3}|[0-9a-f]{6})", colour)
+    if not m:
+        return None
+    digits = m.group(1) if len(m.group(1)) == 6 else "".join(d * 2 for d in m.group(1))
+    rgb = [int(digits[i:i + 2], 16) for i in (0, 2, 4)]
+    return (*colorsys.rgb_to_hls(*(v / 255 for v in rgb)), max(rgb) - min(rgb))
+
+
+def _is_colour(value: str) -> bool:
+    """Whether a reader sees a colour, not a white, a grey or a black.
+
+    Spread alone cannot tell: the pale blue #eff6ff spreads 16 and the grey #64748b 39. The
+    pale one is far more saturated, so a small spread counts only with a high saturation.
+    A named colour or a gradient counts as a colour.
+    """
+    hls = _hls(value)
+    if hls is None:
+        return NEUTRAL_NAMES.fullmatch(value) is None
+    _, _, saturation, spread = hls
+    return spread > 45 or (spread >= 10 and saturation > 0.5)
+
+
+def _same_hue(colours) -> bool:
+    """Whether a border and its fill are shades of one colour: hues at most 30 degrees apart."""
+    hues = [_hls(c)[0] for c in colours if _hls(c)]
+    if len(hues) < 2:
+        return False
+    apart = abs(hues[0] - hues[1])
+    return min(apart, 1 - apart) <= 30 / 360
+
+
+def look_marks(markup: str):
+    """What a drawn object's look says, as a list of sets: one per mark, any member shows it.
+
+    A mark is a dashed line, a coloured border or a coloured fill. A fill that is a tint of
+    its own border is one mark with it. Colours the theme gave are no mark: d2 names them in
+    the element's class (`fill-B6`), and the author did not choose them.
+    """
+    marks = []
+    for tag in re.findall(r"<(?:rect|path|ellipse|circle|polygon)\b[^>]*>", markup.split("<text")[0]):
+        if "stroke-dasharray" in tag:
+            marks.append({"dashed"})
+        colours = []
+        for attr in ("stroke", "fill"):
+            m = re.search(r'\b%s="([^"]+)"' % attr, tag)
+            if m and not re.search(r"\b%s-[A-Z]" % attr, tag) and _is_colour(m.group(1).lower()):
+                colours.append(m.group(1).lower())
+        marks += [set(colours)] if _same_hue(colours) else [{c} for c in colours]
+    return marks
+
+
+def undecoded(classes, svgs, key: str):
+    """Of the classes without a row in the key, those a reader cannot decode.
+
+    A line always needs its row: beside a coloured line, a grey one is a question too. A box
+    needs one only when its look carries a mark the key does not show. A white or grey box
+    says nothing by its look, and a box as blue as a line in the key is explained by it. A
+    class that is nowhere in the render stays on the list, since its look is unknown.
+    """
+    drawn = [obj for svg in svgs for obj in drawn_objects(svg)]
+
+    def in_key(oid):
+        return oid == key or oid.startswith(key + ".")
+
+    shown = set().union(*(m for oid, _, seg in drawn if in_key(oid) for m in look_marks(seg)))
+    left = []
+    for name in classes:
+        uses = [(oid, seg) for oid, names, seg in drawn if name in names and not in_key(oid)]
+        if not uses or any(re.search(r"\[\d+\]$", oid) or any(not m & shown for m in look_marks(seg))
+                           for oid, seg in uses):
+            left.append(name)
+    return left
 
 
 def analyse_source(src: Path):
@@ -207,27 +298,29 @@ def analyse_source(src: Path):
     has_title = re.search(r"shape\s*:\s*text", body) is not None or \
         re.search(r"^\s*title\s*:", body, re.M) is not None
     # Legend honesty. A legend row whose class never appears in the body claims an
-    # encoding the diagram does not use; a class used in the body with no row is an
-    # encoding nobody can decode. Both are common when a legend is copied between
-    # diagrams that share a palette file -- the classes travel, the usage does not.
+    # encoding the diagram does not use; a class used in the body with no row may be an
+    # encoding nobody can decode, which `undecoded` settles from the render. Both are common
+    # when a legend is copied between diagrams that share a palette file -- the classes
+    # travel, the usage does not.
     #
     # Legend rows are found by their class assignment, then subtracted from body usage.
     # Container-only styles are exempt: they are structural chrome, not a node class.
     legend_span = ""
-    m = re.search(r"^\s*(?:legend|footer|key)\s*:", body, re.M)
+    m = re.search(r"^\s*(legend|footer|key)\s*:", body, re.M)
     if m:
         legend_span = body[m.start():]
         body_only = body[:m.start()]
     else:
         body_only = body
-    legend_rows = set(re.findall(r"\{\s*class\s*:\s*(\w+)", legend_span))
-    used = set(re.findall(r"\{\s*class\s*:\s*(\w+)", body_only)) | \
-        set(re.findall(r"^\s*class\s*:\s*(\w+)", body_only, re.M))
-    used -= LEGEND_EXEMPT
+    legend_rows = set(re.findall(r"\{\s*class\s*:\s*([\w-]+)", legend_span))
+    used = set(re.findall(r"\{\s*class\s*:\s*([\w-]+)", body_only)) | \
+        set(re.findall(r"^\s*class\s*:\s*([\w-]+)", body_only, re.M))
+    used = {c for c in used if c.split("-")[0] not in LEGEND_EXEMPT}
 
     return {"has_classes": has_classes, "class_uses": class_uses, "glob_uses": glob_uses,
             "style_blocks": style_blocks, "has_title": has_title,
             "has_legend": bool(legend_rows),
+            "legend_name": m.group(1) if m else "",
             "legend_claims_unused": sorted(legend_rows - used),
             "legend_missing_rows": sorted(used - legend_rows)}
 
@@ -440,7 +533,8 @@ def score(src: Path, deep: bool = False, max_area: float = AREA_GOOD_MPX):
         checks.append(Check(9, "The legend tells the truth", "SKIP", "no legend"))
     else:
         lied = s["legend_claims_unused"]
-        gaps = s["legend_missing_rows"]
+        boards = [index] if board.is_file() else sorted(board.rglob("*.svg"))
+        gaps = undecoded(s["legend_missing_rows"], boards, s["legend_name"])
         if lied or gaps:
             bits = []
             if lied:
@@ -450,7 +544,7 @@ def score(src: Path, deep: bool = False, max_area: float = AREA_GOOD_MPX):
             checks.append(Check(9, "The legend tells the truth", "FAIL", "; ".join(bits)))
         else:
             checks.append(Check(9, "The legend tells the truth", "PASS",
-                                "every row is used, every class is decoded"))
+                                "every row is used, every line and marked box is decoded"))
 
     # 3 -- geometry, opt-in because it costs a browser
     if deep:

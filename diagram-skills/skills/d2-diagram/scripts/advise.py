@@ -17,9 +17,9 @@ Usage:
     python advise.py "draw the token handshake between the app and the payments API"
     python advise.py "the library lending schema" --json
     python advise.py "..." --icons-dir ./logos       # also list local .svg artwork
-    python advise.py --type sequence_diagram          # skip classification, just advise
+    python advise.py --type sequence          # skip classification, just advise
     python advise.py "..." --check-icons              # live-verify hosted icon URLs
-    python advise.py --themes-for sql_table           # just the theme answer
+    python advise.py --themes-for sql-table           # just the theme answer
 
 Exit 0 always unless the d2 binary cannot be found -- this tool advises, it never gates.
 """
@@ -53,7 +53,7 @@ BUNDLED_ICONS = HERE.parent / "assets" / "icons"
 
 GENRES = [
     {
-        "type": "sequence_diagram",
+        "type": "sequence",
         "label": "Sequence diagram",
         "why": "the question is who calls whom, in what order",
         "layout": None,
@@ -68,7 +68,7 @@ GENRES = [
                  "them at the top to choose that order.",
     },
     {
-        "type": "sql_table",
+        "type": "sql-table",
         "label": "ERD / SQL tables",
         "why": "it describes stored data and the relationships between records",
         "layout": "elk",
@@ -261,7 +261,7 @@ THEME_NOTES = {
 
 # Genres where a theme's own opinions collide with the genre's needs.
 TYPE_THEME_RULES = {
-    "sql_table": {"discourage": [300, 301],
+    "sql-table": {"discourage": [300, 301],
                   "reason": "Terminal upper-cases every label, which mangles column names."},
     "class":     {"discourage": [300, 301],
                   "reason": "Terminal upper-cases member names and return types."},
@@ -335,8 +335,8 @@ INFO_VECTORS = {
 # Which vectors are worth OFFERING for each genre. Everything else stays available; this
 # is about what to raise unprompted, not what is permitted.
 VECTORS_BY_TYPE = {
-    "sequence_diagram": ["edge-labels", "edge-style", "annotations", "failure-path", "classes"],
-    "sql_table": ["classes", "annotations", "tooltips", "legend"],
+    "sequence": ["edge-labels", "edge-style", "annotations", "failure-path", "classes"],
+    "sql-table": ["classes", "annotations", "tooltips", "legend"],
     "class": ["classes", "annotations", "tooltips"],
     "grid": ["classes", "annotations", "shape-semantics"],
     "layers": ["links", "layers", "containers", "classes", "icons", "legend", "annotations"],

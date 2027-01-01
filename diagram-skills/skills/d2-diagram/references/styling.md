@@ -10,8 +10,8 @@ All set under `style`. Every keyword below verified to compile.
 | Keyword | Value | Notes |
 |---|---|---|
 | `opacity` | float `0`–`1` | |
-| `stroke` | CSS colour name, hex, or a subset of CSS gradients | on `sql_table`/`class`, this fills the **body** |
-| `fill` | CSS colour name, hex, gradient | shapes only; on `sql_table`/`class` this fills the **header** |
+| `stroke` | CSS colour name, hex, or a subset of CSS gradients | on `sql-table`/`class`, this fills the **body** |
+| `fill` | CSS colour name, hex, gradient | shapes only; on `sql-table`/`class` this fills the **header** |
 | `fill-pattern` | `dots` · `lines` · `grain` · `none` | shapes only; `none` cancels a pattern a theme applied |
 | `stroke-width` | integer `1`–`15` | |
 | `stroke-dash` | integer `0`–`10` | |
@@ -22,7 +22,7 @@ All set under `style`. Every keyword below verified to compile.
 | `double-border` | `true`/`false` | rectangles and ovals |
 | `font` | `mono` | the only option today |
 | `font-size` | integer `8`–`100` | ignored inside LaTeX blocks |
-| `font-color` | colour | on `sql_table`/`class`, header text only |
+| `font-color` | colour | on `sql-table`/`class`, header text only |
 | `animated` | `true`/`false` | marching-ants flow along a connection; SVG only, inert in PDF |
 | `bold`, `italic`, `underline` | `true`/`false` | |
 | `text-transform` | `uppercase` · `lowercase` · `title` · `none` | `none` cancels a theme's caps |
@@ -61,7 +61,7 @@ Reach for globs rather than styling every shape:
 
 ## Themes
 
-Set with `--theme=N` on the CLI, `D2_THEME=N` in the environment, or `theme-id` inside
+Set with `--theme=N` on the CLI, `D2_THEME=N` in the environment, or `theme` inside
 `vars.d2-config`. The complete list, read from the installed binary *(verified)*:
 
 **Light**
@@ -133,7 +133,7 @@ lines, which reads as an encoding that means something. It does not.
 
 ```d2
 vars: { d2-config: {
-  theme-id: 200
+  theme: 200
   theme-overrides: { B1: "#5EC9EA"; B2: "#5EC9EA" }   # heads follow the lines
 } }
 ```
@@ -356,8 +356,8 @@ key: "" {
 
 Give a row to every line class the diagram uses, and to every box colour that carries a
 meaning. Keep the name `key` and the place at the end: criterion 9 of `quality.py` reads
-everything from that line on as the key. It also lists each box class that has no row; where the
-shape or the label already says what the box is (a cylinder, a person), leave it without one.
+everything from that line on as the key. It asks for a row for every line class, and for a box
+class only when the box has a colour or a dashed border that nothing in the key shows.
 
 ### `d2-legend`, the built-in one
 

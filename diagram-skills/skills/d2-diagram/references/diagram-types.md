@@ -242,25 +242,25 @@ ELK usually routes class diagrams more cleanly than dagre.
 
 ```d2
 objects: {
-  shape: sql_table
-  id: int {constraint: primary_key}
-  disk: int {constraint: foreign_key}
+  shape: sql-table
+  id: int {constraint: primary-key}
+  disk: int {constraint: foreign-key}
   json: jsonb {constraint: unique}
   last_updated: timestamp with time zone
 }
 
 disks: {
-  shape: sql_table
-  id: int {constraint: primary_key}
+  shape: sql-table
+  id: int {constraint: primary-key}
 }
 
 objects.disk -> disks.id
 ```
 
 - Each key is a row; the value after the colon is its type.
-- `constraint` is rendered short for the recognised values: `primary_key` → PK,
-  `foreign_key` → FK, `unique` → UNQ. Any other constraint is shown verbatim.
-- Multiple constraints take an array: `x: int { constraint: [primary_key; unique] }`.
+- `constraint` is rendered short for the recognised values: `primary-key` → PK,
+  `foreign-key` → FK, `unique` → UNQ. Any other constraint is shown verbatim.
+- Multiple constraints take an array: `x: int { constraint: [primary-key; unique] }`.
 - Foreign keys are just connections between rows: `objects.disk -> disks.id`.
 - **Connections point at the exact row only under ELK or TALA.** Under dagre they attach
   to the table as a whole, which usually looks wrong for an ERD — so prefer
@@ -274,8 +274,8 @@ objects.disk -> disks.id
   Because `stroke` is the **row background**, not a border, a bright stroke fills every
   row with it — a cyan stroke on a dark table makes the columns near-invisible. Pick the
   two so header and body both hold the one `font-color`.
-- **A `sql_table` label cannot contain a newline.** `users: "user_roles\n(join table)"`
-  is a hard error, `shape sql_table cannot have newlines in label` *(verified v0.7.1)* —
+- **A `sql-table` label cannot contain a newline.** `users: "user_roles\n(join table)"`
+  is a hard error, `shape sql-table cannot have newlines in label` *(verified v0.7.1)* —
   unlike every other shape, where `\n` is the recommended way to break a label. Keep the
   qualifier on one line, or move it to a `shape: text` node beside the table.
 
@@ -310,6 +310,22 @@ Verified behaviour with `A1;A2;A3` then `B1;B2;B3`:
 For a table written row by row, declare **`grid-rows` first**.
 - Gaps: `grid-gap`, or `vertical-gap` / `horizontal-gap` which override it. `grid-gap: 0`
   produces solid tables and maps.
+- A gap is also added around the grid's own edge: `grid-gap: 120` leaves 120 px above the first row
+  and beside the first column, an empty band under a title when the grid has no visible border. To
+  set rows far apart without it, put an invisible row between them (`top` and `left` are reserved
+  words, so name the rows otherwise):
+
+  ```d2
+  classes: { bare: { style: { fill: transparent; stroke: transparent } } }
+  rows: "" {
+    class: bare
+    grid-columns: 1
+    grid-gap: 0
+    first: "" { class: bare; grid-rows: 1; horizontal-gap: 40; vertical-gap: 0; a: Loans; b: Returns }
+    space: "" { width: 10; height: 80; style.opacity: 0 }
+    second: "" { class: bare; grid-rows: 1; horizontal-gap: 40; vertical-gap: 0; c: Shelf; d: Repairs }
+  }
+  ```
 - Elements in a column share a width and elements in a row share a height, so one long
   label pads a whole row. Fix by setting explicit `width`s.
 - Align a ragged grid by padding it with invisible elements (opacity 0).
@@ -357,7 +373,7 @@ down through the levels.
 |---|---|---|
 | Boxes and arrows, system architecture | plain shapes + containers | dagre, or elk if routes get messy |
 | Who calls whom, in what order | `layout: sequence` | n/a — self-laid-out |
-| Database schema, entity relationships | `sql_table` | **elk** (row-exact routing) |
+| Database schema, entity relationships | `sql-table` | **elk** (row-exact routing) |
 | Code structure, types, inheritance | `class` | elk |
 | Deployment matrix, org grid, a table | `grid-rows`/`grid-columns` | n/a — grid controls it |
 | The same system at several zoom levels | `layers` | any |

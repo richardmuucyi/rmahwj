@@ -1,6 +1,6 @@
 # D2 syntax reference
 
-Complete declarative syntax for D2 (written against v0.7.1, tested with v0.12.1). Anything marked *(verified)* was tested against
+Complete declarative syntax for D2 (written against v0.7.1). Anything marked *(verified)* was tested against
 the installed binary rather than taken on the documentation's word.
 
 ## Contents
@@ -60,7 +60,7 @@ Standard shapes — every one below verified to compile:
 |---|---|---|---|
 | `rectangle` (default) | `square` | `page` | `parallelogram` |
 | `document` | `cylinder` | `queue` | `package` |
-| `step` | `callout` | `stored_data` | `person` |
+| `step` | `callout` | `stored-data` | `person` |
 | `diamond` | `oval` | `circle` | `hexagon` |
 | `cloud` | `c4-person` | | |
 
@@ -71,7 +71,7 @@ Special shapes, each with its own sub-syntax:
 | `text` | non-Markdown plain text | below |
 | `code` | code block | below |
 | `class` | UML class | `diagram-types.md` |
-| `sql_table` | ERD table | `diagram-types.md` |
+| `sql-table` | ERD table | `diagram-types.md` |
 | `edge-group` | a message group in a sequence diagram | `diagram-types.md` |
 | `image` | standalone image | needs an `icon` field or the compile fails *(verified)* |
 
@@ -189,8 +189,8 @@ clouds: {
 Container labels, two equivalent forms:
 
 ```d2
-gcloud: Google Cloud { ... }
-gcloud: { label: Google Cloud }
+gcloud: Google Cloud { auth }
+aws: { label: Amazon Web Services; api }
 ```
 
 `_` refers to the **parent scope**, letting you reach outside a container from within:
@@ -395,8 +395,8 @@ rendering with the diagram:
 ```d2
 vars: {
   d2-config: {
-    theme-id: 4
-    dark-theme-id: 200
+    theme: 4
+    dark-theme: 200
     pad: 0
     center: true
     sketch: true
@@ -610,7 +610,7 @@ literally.
 `unsuspend`, `top`, `left`, `grid-rows`, `grid-columns`, `grid-gap`, `vertical-gap`,
 `horizontal-gap`.
 
-**Config** — `d2-config` (`theme-id`, `dark-theme-id`, `pad`, `center`, `sketch`,
+**Config** — `d2-config` (`theme`, `dark-theme`, `pad`, `center`, `sketch`,
 `layout-engine`, `theme-overrides`, `dark-theme-overrides`, `data`) and `d2-legend`, both
 nested under `vars`.
 

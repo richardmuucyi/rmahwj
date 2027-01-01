@@ -34,7 +34,7 @@ How it works, and why each rule exists:
     exit code says so.
 
 Not carried: positions (d2 lays the diagram out again), lines with a free end outside a
-sequence diagram, a shape moved into another container, edits inside a sql_table or class,
+sequence diagram, a shape moved into another container, edits inside a sql-table or class,
 adding or removing an arrowhead, and boards other than the first page.
 
 Usage:
@@ -74,7 +74,7 @@ NATIVE_SHAPES = {
     "rectangle": "rectangle", "process": "rectangle", "ellipse": "oval", "rhombus": "diamond",
     "cylinder": "cylinder", "cylinder3": "cylinder", "hexagon": "hexagon", "cloud": "cloud",
     "note": "page", "document": "document", "parallelogram": "parallelogram", "step": "step",
-    "callout": "callout", "dataStorage": "stored_data", "folder": "package", "text": "text",
+    "callout": "callout", "dataStorage": "stored-data", "folder": "package", "text": "text",
 }
 ARROWS = {"block": "triangle", "classic": "arrow", "diamond": "diamond", "oval": "circle", "box": "box",
           "cross": "cross", "ERmandOne": "cf-one-required", "ERzeroToOne": "cf-one",

@@ -79,7 +79,7 @@ Anything that differs is printed under NOT carried, and the exit code is 1.
 - a shape moved into another container (d2 keys cannot move);
 - adding or removing an arrowhead (that is a new direction in the `.d2`);
 - a line with a free end outside a sequence diagram;
-- edits inside a `sql_table` or `class`, or in a legend;
+- edits inside a `sql-table` or `class`, or in a legend;
 - boards other than the first page;
 - formatting inside a label (bold words, a coloured span): the text comes back plain;
 - a draw.io style with no d2 equivalent (`fontFamily`, `gradientColor`, ...), a removed
@@ -108,7 +108,7 @@ If the `.d2` holds something the statement reader does not trust (a block string
 | `shape: image`, icons | image cell (data URIs kept) |
 | text, `shape: text` | text cell |
 | Markdown block | HTML text cell (d2's Markdown CSS is not carried) |
-| `sql_table`, `class` | the frame, its header band and row rules, each cell of text a child |
+| `sql-table`, `class` | the frame, its header band and row rules, each cell of text a child |
 | container | parent cell when it really encloses its children; children move with it |
 | connection | line with d2's route as waypoints; spline routes become `curved=1` |
 | a message's number (`layout: sequence`) | a small cell of its own beside the line; the line's label stays the message |

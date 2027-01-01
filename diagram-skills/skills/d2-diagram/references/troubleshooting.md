@@ -14,7 +14,7 @@ value needs quoting.
 | `maps must be terminated with }` | unbalanced brace | run `d2 fmt <file>` to locate it |
 | `multiple must be style.multiple` | a shape is named after a style keyword | rename the node — `3d`, `shadow`, `fill` do this too |
 | `unexpected text after md block string` | a `\|` inside the block ended it early — usually a Markdown table | use another delimiter: `` \|`md … `\| `` |
-| `shape sql_table cannot have newlines in label` | `\n` in a table's own label | keep it on one line, or put the qualifier in a `shape: text` node beside it |
+| `shape sql-table cannot have newlines in label` | `\n` in a table's own label | keep it on one line, or put the qualifier in a `shape: text` node beside it |
 | `reserved field Link does not accept composite` | the key is a reserved keyword, and keys are case-insensitive, so `Link` is `link` (list in `references/syntax.md`) | rename the key (`link_rec: Link { … }`) or quote it (`"Link": { … }`) |
 | `shape "sequence_diagram" uses the legacy sequence rules` (a warning) | the old sequence form, which d2 v1.0 removes | `layout: sequence`, plus the groups, notes and numbers: `references/diagram-types.md` § *Moving an old file to this form* |
 | `place messages inside a named branch` | a message sits directly in a `branched: true` group | move it into one of the branches, or out of the group |
@@ -62,7 +62,7 @@ These failures produce no error at all, so recognise them by symptom:
 - **The legend describes colours the diagram does not use.** A legend copied between
   diagrams that share a palette file: the classes travel, the usage does not. Criterion 9
   of `scripts/quality.py` catches it in both directions — rows claiming unused classes, and
-  classes used with no row.
+  lines, colours or dashes that no row shows.
 - **Arrowheads are a different colour from their lines.** An edge glob sets `stroke`;
   arrowheads take their fill from the theme's palette classes. Use `theme-overrides`
   (`references/styling.md`).

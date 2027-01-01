@@ -10,7 +10,7 @@ layout engine decides where everything goes. That trade is the whole point — y
 pixel control and get diagrams that stay editable, diffable and re-layoutable as the thing
 they describe changes.
 
-Tested with `d2` v0.12.1, where all twelve test suites pass (most measurements were first made on v0.7.1 and v0.9.0). `d2 layout` lists **dagre** (the
+Tested with `d2` v0.12.1, where all test suites pass (most measurements were first made on v0.7.1 and v0.9.0). `d2 layout` lists **dagre** (the
 default), **elk** and **tala**, all built in on v0.10.1, v0.12.0 and v0.12.1. TALA-only features work when you pass
 `--layout tala`; on an older `d2`, run `d2 layout` first. See `references/cli.md` § Install.
 
@@ -87,7 +87,7 @@ the person asking may have used none of them.
 |---|---|
 | Boxes, arrows, system structure | plain shapes + containers *(the default)* |
 | Who calls whom, in what order | `layout: sequence` |
-| Database schema, relationships | `shape: sql_table` + `--layout=elk` |
+| Database schema, relationships | `shape: sql-table` + `--layout=elk` |
 | Code structure, types | `shape: class` + `--layout=elk` |
 | Matrix, grid, table | `grid-rows` / `grid-columns` |
 | Same system at several zoom levels | `layers` |
@@ -117,7 +117,7 @@ authoring**, because this is the last moment when changing direction is free:
 
 - **Diagram type**, with the runner-up and when to switch to it.
 - **Layout engine**, flagged when it is *required* rather than cosmetic — ELK for
-  `sql_table` and `class`, because under dagre a foreign key attaches to the whole table
+  `sql-table` and `class`, because under dagre a foreign key attaches to the whole table
   instead of the exact row.
 - **How many themes are available**, split into usable / caveat / discouraged *for this
   genre* — read live from the binary, so it stays true across an upgrade. Terminal (300,
@@ -177,10 +177,13 @@ have, while a sibling diagram in the same set states the opposite correctly.
 with a `# NOT CLAIMED:` line for what it does not show. A reader takes a figure on a diagram as
 the system's own behaviour: an artificial 310 s wait read as "the step takes 310 s".
 
-**Restyling or replacing a diagram keeps its claims.** Copy the old `# SOURCE:` block word
-for word before changing anything, then add only lines you have checked against the cited
-file. A restyle changes how the diagram looks, not what it claims; a new file written from
-memory drops sources and invents line numbers, and both still compile.
+**Redrawing an old diagram starts with its facts, also when only a new look was asked for.**
+Before you draw, open each source the old `# SOURCE:` block cites, as it is today: of 46 older
+diagrams read this way, 42 stated something out of date or wrong. Copy each line that still
+holds word for word, correct the others with the labels that rest on them, move the pin, and
+tell the user what changed. A diagram that shows the past on purpose is checked against the
+commit it names. Never write the block from memory: that drops sources and invents line
+numbers, and both still compile.
 
 #### Diagramming a system you did not build
 
@@ -264,7 +267,7 @@ find `d2` when it is not on PATH. `--help` lists the flags it understands; anyth
 else is passed to `d2` untouched.
 
 Honour explicit requests — `--layout=elk`, `--theme=300`, sketch mode. Absent a request,
-default to dagre and the default theme, except for `sql_table` and `class` diagrams, where
+default to dagre and the default theme, except for `sql-table` and `class` diagrams, where
 ELK is materially better because it routes to the exact row.
 
 Alternatively pin the choice inside the file so it travels with the diagram:
@@ -273,7 +276,7 @@ Alternatively pin the choice inside the file so it travels with the diagram:
 vars: {
   d2-config: {
     layout-engine: elk
-    theme-id: 4
+    theme: 4
   }
 }
 ```
@@ -341,6 +344,10 @@ picks neither: open both PNGs. Details and edge cases: `references/review.md`.
 a throwaway probe. Looking at your own diagram is the weakest review: it encodes your model, so
 an error in that model reads as correct to you. A picture shown for approval is a delivery: a
 label corrected after the user's yes makes it a picture they did not approve, so show it again.
+
+**A label reworded after the review goes back to the reviewer**, with its SOURCE lines, even one you
+only shortened: in one set of 46 diagrams, a second check of the reworded labels found wrong or
+too strong wording on five.
 
 Fill `agents/reviewer.md` and dispatch it with the `Agent` tool, `subagent_type: "Explore"` —
 read-only, and ~24k tokens of base context against ~85k for `general-purpose` (measured),
@@ -456,8 +463,8 @@ replacing any of them with a one-liner.
 
 ## Tests
 
-After changing any script, reference, template or palette, run the twelve suites in
-`tests/README.md` § Test layers, and open every contact sheet `scripts/gallery.py` lists. Ten
-of the twelve carry a case designed to fail; if one turns green, the check has stopped checking.
+After changing any script, reference, template or palette, run `python tests/run_all.py`: every
+suite at once, in about a minute, in a copy of the skill. Open every contact sheet it lists. What
+each suite checks, and how to add a case to one: `tests/README.md` § Test layers.
 After changing `agents/reviewer.md`, also run the regression fixture in
 `tests/fixtures/reviewer/cloud-merge/` (`fixture.py fill` → dispatch → `fixture.py grade`).

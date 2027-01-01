@@ -51,7 +51,8 @@ python scripts/quality.py <name>.d2
 
 Eleven criteria; the one the other checks cannot see is **criterion 9, legend honesty**. A
 legend row whose class never appears in the body claims an encoding the diagram does not
-use; a class used with no row is an encoding nobody can decode. Both pass the compiler,
+use; a line class with no row, or a box whose colour or dashes the key never shows, is an
+encoding nobody can decode. A white or grey box needs no row. Both faults pass the compiler,
 both pass the geometry check, and both are invisible to the person who wrote them —
 because the failure mode is a legend *copied* between diagrams that share a palette file.
 The classes travel; the usage does not. This was found the hard way: it was flagged by an

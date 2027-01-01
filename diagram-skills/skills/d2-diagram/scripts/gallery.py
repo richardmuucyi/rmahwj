@@ -82,7 +82,7 @@ def render_one(src: Path, out: Path) -> tuple[list[str], list[str]]:
             got = corner(png) if png.is_file() else "NO PNG"
             if got != want:
                 label = src.stem if name == src.stem else f"{src.stem}/{name}"
-                hint = " (no dark theme? set dark-theme-id)" if scheme == "dark" and got == "LIGHT" else ""
+                hint = " (no dark theme? set dark-theme)" if scheme == "dark" and got == "LIGHT" else ""
                 failures.append(f"{label}: {scheme} PNG is {got}, expected {want}{hint}")
     return names, failures
 

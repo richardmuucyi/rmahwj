@@ -331,7 +331,7 @@ The `actor` class is an icon: copy `assets/icons/people/actor-outline.svg` next 
 the icon scales inside; unlike `shape: person`, a long label cannot deform it.
 
 These are light-ground values. A hex colour is written into the SVG as-is and does not
-switch under a `dark-theme-id`, so a white `svc` fill glares on a dark canvas. For a
+switch under a `dark-theme`, so a white `svc` fill glares on a dark canvas. For a
 diagram that ships both themes, keep fills `transparent` or leave them to the theme, and
 keep only strokes that read on both grounds (`#8794a6` and `#7b8794` do). The same goes
 for label colours: drop `font-color` and let the theme colour the text, because

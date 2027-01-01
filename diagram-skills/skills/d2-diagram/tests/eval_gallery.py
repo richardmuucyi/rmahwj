@@ -104,7 +104,7 @@ def control(verbose: bool) -> int:
     for stale in src.glob("*.d2"):
         stale.unlink()
     plain = (CORPUS / "01-plain.d2").read_text(encoding="utf-8")
-    light_only = re.sub(r"dark-theme-id:\s*\d+;?\s*", "", plain)
+    light_only = re.sub(r"dark-theme:\s*\d+;?\s*", "", plain)
     assert light_only != plain, "01-plain.d2 no longer sets a dark theme; rebuild the control"
     (src / "light-only.d2").write_text(light_only, encoding="utf-8")
     shutil.copy(CORPUS / "actor-outline.svg", src)  # 01-plain's icon; without it the render fails first

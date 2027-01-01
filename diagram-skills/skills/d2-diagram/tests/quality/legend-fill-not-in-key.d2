@@ -1,0 +1,12 @@
+# CONTROL: the box's blue border is in the key, its orange fill is not.
+# Criterion 9 must FAIL, and name that box alone.
+...@_plain
+api: API {class: card}
+psp: Provider {class: twotone}
+api -> psp: authorises {class: flow}
+key: "" {
+  near: bottom-center
+  a: ""
+  a-text: "Path of an order"
+  a -> a-text: {class: flow}
+}

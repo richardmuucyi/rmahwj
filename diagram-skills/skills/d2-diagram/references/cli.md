@@ -1,6 +1,6 @@
 # D2 CLI, exports and troubleshooting
 
-Reference for driving `d2` (tested with v0.12.1; most measurements first made on v0.7.1), plus the failure modes worth recognising on sight.
+Reference for driving `d2` (most measurements were first made on v0.7.1), plus the failure modes worth recognising on sight.
 
 - [Invocation](#invocation)
 - [Flags](#flags)

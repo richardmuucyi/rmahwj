@@ -1,7 +1,12 @@
 {
   "legend-honest":        "PASS",
   "legend-claims-unused": "FAIL",
-  "legend-missing-row":   "FAIL",
+  "legend-missing-row":   {"9": ["FAIL", "undecoded in body: ext"]},
+  "legend-plain-boxes":       "PASS",
+  "legend-box-shown-in-key":  "PASS",
+  "legend-tinted-box-no-row": {"9": ["FAIL", "undecoded in body: tinted"]},
+  "legend-fill-not-in-key":   {"9": ["FAIL", "undecoded in body: twotone"]},
+  "legend-line-no-row":       {"9": ["FAIL", "undecoded in body: quiet"]},
   "no-legend":            {"9": "SKIP", "11": "SKIP"},
   "hierarchy-inverted":         {"11": "WARN"},
   "hierarchy-zoned":            {"11": "PASS"},

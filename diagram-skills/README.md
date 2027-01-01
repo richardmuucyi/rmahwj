@@ -25,7 +25,7 @@ Then ask for a diagram or an SVG in your own words. You do not need to name the 
 The skills call tools on your machine. Install the ones for the skills you will use.
 
 **d2-diagram**
-- [d2](https://d2lang.com/tour/install). Tested with v0.12.1. Sequence diagrams need v0.12.0 or later. v0.12.0 can cut off a Markdown line that has a long dash, an ellipsis or a code span.
+- [d2](https://d2lang.com/tour/install). The version it was last tested with is at the top of `skills/d2-diagram/SKILL.md`. Sequence diagrams need v0.12.0 or later. v0.12.0 can cut off a Markdown line that has a long dash, an ellipsis or a code span.
 - Python 3. The scripts use the standard library only.
 - To look at the render: `npm install -g @playwright/cli@latest`. Without it the skill falls back to a still picture from Chrome, Edge or Chromium.
 - For `.drawio` output only: the draw.io desktop app.
@@ -60,7 +60,7 @@ Developed and tested on Windows 11 with Claude Code 2.1.299. On macOS, the test 
 
 Run these from each skill's folder inside the plugin.
 
-- `d2-diagram`: `python tests/run_harness.py`, `python tests/eval_advisor.py`, `python tests/eval_quality.py`, `python tests/eval_aesthetics.py`, `python tests/eval_reviewer.py`. The suites for the browser and draw.io checks (`eval_visual`, `eval_drawio`, `eval_from_drawio`) pass with d2 v0.12.1. `eval_reviewer` compares against pictures drawn with v0.12.1, so it can fail with another version. Without the draw.io desktop app, `eval_drawio` skips its export check.
+- `d2-diagram`: `python tests/run_all.py`. It starts a browser. `eval_reviewer` compares against pictures drawn with the d2 version that `SKILL.md` names, so it can fail with another version. Without the draw.io desktop app, `eval_drawio` skips its export check.
 - `mermaid-visual-review`: `python -m pytest scripts/tests -q`, after the setup step.
 - `svg-smith`: `python -m pytest tests -q`, after `pip install pytest "vtracer<1"` and the setup above. Tested with Python 3.13; Python 3.9 is too old, and the tracing tests fail with vtracer 1.0. `evals/evals.json` holds eight more cases for a person to run and judge.
 

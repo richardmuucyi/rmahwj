@@ -26,7 +26,7 @@ raised to suit the picture (paint_memory_mb), and every PNG is then compared wit
 drawn again on a canvas, where nothing is left out (blank_share). A PNG that is incomplete
 or cannot be checked is a FAIL, and it never replaces the PNG that was there before.
 
-An SVG rendered with --dark-theme (or `dark-theme-id`) carries BOTH colour sets, the
+An SVG rendered with --dark-theme (or `dark-theme`) carries BOTH colour sets, the
 dark one behind `@media (prefers-color-scheme:dark)`, and a browser answers that query
 from the operating system. On a machine in dark mode, a PNG meant for a light document
 came out dark, silently. So the answer is always pinned: --color-scheme light (the

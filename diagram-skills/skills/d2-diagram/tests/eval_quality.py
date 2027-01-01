@@ -14,8 +14,16 @@ Four fixtures with known verdicts:
 
     legend-honest         must PASS   rows and usage agree exactly
     legend-claims-unused  must FAIL   a row for a class the body never uses
-    legend-missing-row    must FAIL   a class used with nothing decoding it
+    legend-missing-row    must FAIL   a dashed box with nothing decoding it
     no-legend             must SKIP   no legend at all -- must not invent a complaint
+
+Five more, added 2027-01-01 when criterion 9 failed every key that left out a plain box:
+
+    legend-plain-boxes        must PASS  white, grey and theme-coloured boxes and frames need no row
+    legend-box-shown-in-key   must PASS  a blue box and a dashed one, when lines in the key show both
+    legend-tinted-box-no-row  must FAIL  a pale yellow box the key never shows, named alone
+    legend-fill-not-in-key    must FAIL  the box's border is in the key, its fill is not
+    legend-line-no-row        must FAIL  a grey LINE still needs its row
 
 `no-legend` is not padding. A check that fires on every diagram without a key is a
 check people mute, which is how criterion 4 nearly ended up condemning every

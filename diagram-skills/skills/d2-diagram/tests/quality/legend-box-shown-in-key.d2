@@ -1,0 +1,17 @@
+# CONTROL: no row names `hot` or `option`, but the key shows the blue and the dashes.
+# Criterion 9 must PASS.
+...@_plain
+api: API {class: hot}
+job: Nightly job {class: option}
+db: Orders {class: card}
+api -> db: writes {class: flow}
+job -> db: tidies {class: maybe}
+key: "" {
+  near: bottom-center
+  a: ""
+  a-text: "Path of an order"
+  a -> a-text: {class: flow}
+  b: ""
+  b-text: "Optional"
+  b -> b-text: {class: maybe}
+}

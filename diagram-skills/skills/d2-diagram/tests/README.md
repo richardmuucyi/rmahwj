@@ -29,7 +29,7 @@ break at rung N tells you which capability regressed.
 | 3 | App signup | `classes`, class on a connection | per-shape style maps that rot in a week |
 | 4 | Weather-station topology | globs + an explicit exception | the glob silently beating the specific rule |
 | 5 | Booking app token handshake | `layout: sequence` | flat scope; declaration order *is* the layout; an unmarked group becoming an actor |
-| 6 | Library lending schema | `sql_table`, crow's foot | dagre attaching FKs to the table, not the row |
+| 6 | Library lending schema | `sql-table`, crow's foot | dagre attaching FKs to the table, not the row |
 | 7 | Shop integrations + legend | legend, tooltips, links | a legend of coloured rectangles that explain nothing |
 | 8 | Ticketing test matrix | `grid-rows` / `grid-columns` | column-wise fill scrambling a row-major table |
 | 9 | Station degraded mode | `scenarios` | multi-board writing a directory, not a file |
@@ -111,7 +111,7 @@ A second, smaller corpus with a different job. The ladder above tests that the s
 the *right graph*; `all-types/` holds one small diagram per genre the skill proposes
 (plain, sequence, ERD, class, grid, C4-style containers, scenarios) so that a change to a
 theme, the class block or the shared palette can be seen across **every** genre at once.
-Each sample sets `theme-id: 0` and `dark-theme-id: 200`, so it carries both colour sets.
+Each sample sets `theme: 0` and `dark-theme: 200`, so it carries both colour sets.
 
 ```bash
 python scripts/gallery.py --out <dir>   # render light + dark, check corners, write contact sheets
@@ -125,11 +125,14 @@ with `shape: bogus_shape`. Both must be named in the gallery's `FAIL` lines.
 
 ## Test layers
 
-Twelve layers, each with its own controls. Run them after changing any script or reference.
-`eval_raster.py`, `eval_gallery.py` and `scripts/gallery.py` read pixels with Pillow; without
-it installed, run them as `uv run --with pillow python tests/eval_raster.py`.
+Each suite has its own controls. Run them all after changing any script or reference, with
+`run_all.py`: it finds every `eval_*.py`, runs four at a time in a copy of the skill, and exits 1
+when one fails. It takes Pillow from `uv` when Python lacks it. To run one suite, name it:
+`python tests/run_all.py --only raster`.
 
 ```bash
+python tests/run_all.py         # all of the suites below, and scripts/gallery.py
+
 python tests/run_harness.py     # 13 cases: the 0-10 ladder + 2 negative controls
 python tests/eval_advisor.py    # does the classifier still propose the right genre?
 python tests/eval_visual.py     # does the eye still see, and still stay quiet?
@@ -142,13 +145,14 @@ python tests/eval_layouts.py    # does --compare-layouts say "no effect" only wh
 python tests/eval_drawio.py     # does to_drawio.py carry every object across where d2 drew it, and does draw.io open the result?
 python tests/eval_from_mermaid.py # does every mermaid sequence construct convert, compile and draw, and is what is lost reported?
 python tests/eval_from_drawio.py # do draw.io edits come back into the .d2 in their place, and is what cannot be carried reported?
+python tests/eval_examples.py   # does every D2 example an agent can copy compile, with no form that d2 is about to remove?
 ```
 
-After a change to themes, classes or the shared palette, also run `scripts/gallery.py
---out <dir>` and **open every contact sheet it lists**. `eval_gallery.py` proves each genre
+After a change to themes, classes or the shared palette, **open every contact sheet that
+`run_all.py` lists**. `eval_gallery.py` proves each genre
 renders on the right ground; only looking proves its labels can be read.
 
-Ten of the twelve layers carry a case designed to **fail**, because a suite where nothing
+Most of the suites carry a case designed to **fail**, because a suite where nothing
 can fail is not testing anything: `run_harness.py`'s `_neg-01`/`_neg-02` (a diagram that
 must not compile, and one that compiles while drawing the wrong graph), `eval_visual.py`'s
 clipped-heading, clipped-bare, icon-over-label, edge-over-label, edge-through-card,
@@ -165,7 +169,8 @@ negative control (a shape moved 30 px, an ID dropped and an attach point nudged 
 file, all three of which the checks must report), and `eval_from_drawio.py`'s three (a `.d2`
 changed after conversion must be refused, an untrusted source must report its message order,
 and faults planted in a good result must each be reported), and `eval_from_mermaid.py`'s two (a stray
-brace must not compile, and a group without `shape: edge-group` must be seen as an actor). `eval_advisor.py` scores real corpus requests rather than a fixture built to
+brace must not compile, and a group without `shape: edge-group` must be seen as an actor), and `eval_examples.py`'s two (an
+example that does not compile and one in a retired form). `eval_advisor.py` scores real corpus requests rather than a fixture built to
 fail, and `eval_reviewer.py` checks that both fixtures still render and the template still
 carries every placeholder, plus a structural assertion that `seeded.d2` keeps its clerk
 nested and `clean.d2` keeps it out. If one of these turns green when it should be red,

@@ -4,25 +4,25 @@
 direction: right
 
 member: {
-  shape: sql_table
-  id: int {constraint: primary_key}
+  shape: sql-table
+  id: int {constraint: primary-key}
   card_no: varchar {constraint: unique}
   home_branch: char(3)
   created_at: timestamp with time zone
 }
 
 loan: {
-  shape: sql_table
-  id: int {constraint: primary_key}
-  member_id: int {constraint: foreign_key}
-  book_id: int {constraint: foreign_key}
+  shape: sql-table
+  id: int {constraint: primary-key}
+  member_id: int {constraint: foreign-key}
+  book_id: int {constraint: foreign-key}
   borrowed_at: timestamp with time zone
   returned_at: timestamp with time zone
 }
 
 book: {
-  shape: sql_table
-  id: int {constraint: primary_key}
+  shape: sql-table
+  id: int {constraint: primary-key}
   isbn: varchar
   format: varchar
 }

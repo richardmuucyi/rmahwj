@@ -1,0 +1,15 @@
+# CONTROL: a grey line has no row. A box may go without one when it is grey, a line may not:
+# beside a coloured line, the reader asks what the grey one means.
+# Criterion 9 must FAIL, and name the line alone.
+...@_plain
+api: API {class: card}
+db: Orders {class: card}
+log: Log {class: card}
+api -> db: writes {class: flow}
+api -> log: reports {class: quiet}
+key: "" {
+  near: bottom-center
+  a: ""
+  a-text: "Path of an order"
+  a -> a-text: {class: flow}
+}
