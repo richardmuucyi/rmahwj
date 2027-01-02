@@ -57,7 +57,7 @@ A mod runs code inside your Claude Code session, with your permissions. Read a m
 
 The skills in `3d-skills`, `apple-apps`, `caffeine`, `design-round`, `diagram-skills`, `guide-skills`, `html-artefact`, `keep-current` and `skill-authoring` run Python, Node.js, AppleScript and shell scripts, also with your permissions. Read a skill's `SKILL.md` and `scripts/` before you install it.
 
-Developed and tested on Windows 11 with Claude Code 2.1.299. Not tried on macOS or Linux yet, except `3d-skills`, `apple-apps`, `caffeine` and `five-steps`, which were developed on macOS, and `design-round`, `guide-skills` and `keep-current`, which were tested there.
+Developed and tested on Windows 11 with Claude Code 2.1.299. Not tried on macOS or Linux yet, except `3d-skills`, `apple-apps`, `caffeine` and `five-steps`, which were developed on macOS, and `design-round`, `guide-skills` and `keep-current`, which were tested there. All of these except `apple-apps` and `caffeine` have also run on Windows 11.
 
 ## Tests
 

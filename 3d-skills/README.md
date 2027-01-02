@@ -32,7 +32,7 @@ Claude starts them on its own when your request fits. You can also call one by n
 
 The skills run Python, Node.js and shell scripts with your permissions. Read each `SKILL.md` and `scripts/` before you install the plugin.
 
-Developed on macOS. Not tried on Windows or Linux.
+Developed on macOS. Since 0.2.2 the self-tests also pass on Windows 11, with Git Bash for the shell script. Not tried on Linux.
 
 ## Tests
 

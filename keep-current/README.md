@@ -66,7 +66,7 @@ The plugin has one hook, at session start. It is off: it tests whether one file 
 
 A skill can run commands with your permissions. Read `SKILL.md` and `scripts/` before you install the plugin.
 
-Tested on macOS with Claude Code 2.1.358 and Python 3.9 and 3.15. The self-test also passes on Linux (Debian, Python 3.12). Not tried on Windows.
+Version 0.1.0 was tested on macOS with Claude Code 2.1.358 and Python 3.9 and 3.15. The self-test of 0.1.2 passes on Windows 11 (Python 3.10, 3.12 and 3.14) and on Linux; it has not been run again on macOS. On Windows, use 0.1.2 or later: older versions can write through folder links and lose your edits. Programs from winget, Scoop and Chocolatey are not checked.
 
 It covers skills in your personal folder only. A project's skills are in that project's git history.
 
