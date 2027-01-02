@@ -2,10 +2,9 @@
 import hashlib
 import os
 import re
-import shutil
 import threading
 
-from .common import Problem, home, run, version_key
+from .common import Problem, home, remove, replace, run, version_key
 
 URL = re.compile(r"^(https://|ssh://|file://|[A-Za-z0-9_.-]+@[A-Za-z0-9_.-]+:|/|[A-Za-z]:[\\/])")
 
@@ -46,13 +45,13 @@ class Repo:
                              "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*", timeout=180)
             else:
                 tmp = self.dir.with_suffix(".part")
-                shutil.rmtree(str(tmp), ignore_errors=True)
+                remove(tmp)
                 self.dir.parent.mkdir(parents=True, exist_ok=True)
                 r = self.git("clone", "-q", "--bare", "--filter=blob:none", "--", self.url, str(tmp), timeout=300)
                 if r.ok:
-                    os.replace(str(tmp), str(self.dir))
+                    replace(tmp, self.dir)
                 else:
-                    shutil.rmtree(str(tmp), ignore_errors=True)
+                    remove(tmp)
             if not r.ok:
                 self.error = "%s: %s" % (self.url, r.why())
                 raise Problem(self.error)

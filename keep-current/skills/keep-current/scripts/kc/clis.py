@@ -6,7 +6,7 @@ import shutil
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from .common import Problem, claude_dir, fetch_json, find_version, is_newer, read_json, run, version_key
+from .common import Problem, can_run, claude_dir, fetch_json, find_version, is_newer, read_json, run, version_key
 
 BREW = {"HOMEBREW_NO_AUTO_UPDATE": "1", "HOMEBREW_NO_INSTALL_CLEANUP": "1", "HOMEBREW_NO_ENV_HINTS": "1"}
 
@@ -190,7 +190,7 @@ def strays(config):
     for d in (Path.home() / ".local" / "bin", Path.home() / "bin", Path.home() / ".cargo" / "bin"):
         for p in sorted(d.iterdir()) if d.is_dir() else []:
             real = os.path.realpath(str(p))
-            if (p.stem in known or p.name in known or p.is_dir() or not os.access(str(p), os.X_OK) or p.name.startswith(".")
+            if (p.stem in known or p.name in known or p.is_dir() or not can_run(p) or p.name.startswith(".")
                     or re.search(r"\.(previous|old|bak|orig)$|^python\d", p.name) or any(real.startswith(o) for o in ours)):
                 continue
             known.add(p.name)
@@ -264,8 +264,9 @@ def starts(ident, config):
     else:
         return None
     r = run(argv, timeout=30, env=env)
-    # Many tools have no --version and exit 1 or 2. Not being able to start at all looks different.
-    return r.why() if r.code < 0 or r.code in (126, 127, 134, 137, 139) else None
+    # Many tools have no --version and exit 1 or 2. Not being able to start at all looks different; on Windows a crash
+    # or a missing DLL is 0xC0000000 or more, and 9009 a command that was not found. An exit code of -1 is 0xFFFFFFFF there.
+    return r.why() if r.code < 0 or r.code in (126, 127, 134, 137, 139, 9009) or 0xC0000000 <= r.code < 0xF0000000 else None
 
 
 def update(x, config):

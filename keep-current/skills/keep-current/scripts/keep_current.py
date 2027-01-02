@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kc import clis, plugins, skills
-from kc.common import Problem, home, load_config, lock, read_json, save_config, skills_dir, write_json
+from kc.common import WINDOWS, Problem, home, load_config, lock, read_json, save_config, skills_dir, write_json
 from kc.gitsrc import Repo
 
 DAY = 86400
@@ -256,8 +256,9 @@ def cmd_trace(a):
 
 def trace_folder(name, a, config):
     entry = {"folder": a.folder}
-    new, _ = skills.new_tree(entry, config)
     yours = skills.read_dir(skills.folder_of(name), set(config["ignore"]))
+    source = skills.same_names(skills.folder_of(name), yours, skills.new_tree(entry, config)[0])
+    _, new = skills.same_endings(yours, skills.Tree(), source)
     # Only the installed files matter here; what the source has more of is new.
     differs = [n for n in sorted(set(yours.files) & set(new.files)) if yours.files[n][0] != new.files[n][0]]
     print("%s: %d of its files differ from %s%s" % (name, len(differs), a.folder, ": " + ", ".join(differs[:8]) if differs else ""))
@@ -268,7 +269,9 @@ def trace_folder(name, a, config):
     if a.save:
         with lock():
             config = load_config()
-            skills.save_source(name, entry, yours if differs and a.as_old else new, "traced", config)
+            if differs and a.as_old:
+                source = skills.as_source(yours, source)
+            skills.save_source(name, entry, source, "traced", config)
             save_config(config)
         print("  saved")
     return 0
@@ -313,15 +316,24 @@ def cmd_mark(a):
     return 0
 
 
+def words(command):
+    """The words of a command line. On Windows a backslash stands between folders, so there it does not quote."""
+    s = shlex.shlex(command, posix=True)
+    s.whitespace_split, s.commenters = True, ""
+    if WINDOWS:
+        s.escape = ""
+    return list(s)
+
+
 def cmd_add_cli(a):
-    entry = {"version": shlex.split(a.version_cmd or a.name + " --version")}
+    entry = {"version": words(a.version_cmd or a.name + " --version")}
     if a.update_cmd:
-        entry["update"] = shlex.split(a.update_cmd)
+        entry["update"] = words(a.update_cmd)
     if a.latest:
         kind, _, what = a.latest.partition(":")
         if kind not in ("github", "npm", "cmd") or not what:
             raise Problem("--latest takes github:OWNER/REPO, npm:PACKAGE or cmd:'COMMAND'")
-        entry["latest"] = {"command": shlex.split(what)} if kind == "cmd" else {kind: what}
+        entry["latest"] = {"command": words(what)} if kind == "cmd" else {kind: what}
         if a.pattern:
             entry["latest"]["pattern"] = a.pattern
     if a.how:
@@ -359,6 +371,8 @@ def cmd_stage(a):
                 continue
             if s["state"] == "current":
                 print("%s: already current" % n)
+                for x in s["soft"]:
+                    print("  CHECK  " + x)
                 continue
             by = {}
             for f, act in s["plan"]["actions"].items():
@@ -403,6 +417,9 @@ def cmd_rollback(a):
     for n in left:
         print("\nLEFT AS IT IS: %s was edited after that update%s:\n%s" % (
             n, ", in the same lines that the update changed" if done[n][0] == "clash" else "", done[n][1]))
+    shut = [n for n in done if done[n][0] == "shut"]
+    for n in shut:
+        print("\nLEFT AS IT IS: %s: %s" % (n, done[n][1]))
     edited, clash = [n for n in left if done[n][0] == "edited"], [n for n in left if done[n][0] == "clash"]
     if edited:
         print("\nTo go back and keep these edits: rollback %s %s --keep-edits. To go back and drop them: --force in its place."
@@ -412,7 +429,7 @@ def cmd_rollback(a):
               "into the old text by hand." % (backup.name, " ".join(clash)))
     if back:
         print("The source still has the newer version, so the next check offers it again. To stop that: skip NAME --note WHY")
-    return 1 if left else 0
+    return 1 if left or shut else 0
 
 
 def cmd_backups(a):
@@ -458,6 +475,8 @@ def cmd_remind(a):
 
 
 def main(argv=None):
+    for s in (sys.stdout, sys.stderr):
+        s.reconfigure(encoding="utf-8", errors="replace")  # a skill can hold any script; Windows would stop at some
     p = argparse.ArgumentParser(prog="keep_current.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True, metavar="COMMAND")
 

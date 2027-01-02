@@ -37,6 +37,8 @@ A folder has no history. When the installed copy differs from it, compare the tw
 
 ## Tools no package manager installed
 
+This includes what winget, Scoop or Chocolatey installed on Windows: a check does not read those three.
+
 Read `TOOL --help` for an update command and a version command. Then:
 
     kc add-cli TOOL --update-cmd "TOOL update" --latest github:OWNER/REPO
@@ -83,6 +85,8 @@ The commands above write `~/.claude/keep-current/sources.json`. It can be edited
 | `has no NAME at COMMIT; the skill may have moved` | Run `trace NAME --repo URL --save` again to find the new folder |
 | `Another keep-current run is changing things` | Another session is at work. Wait for it |
 | `no longer starts` after an update | Install the version before it: the update's own line shows the number |
+| `is behind a link, unreadable, ignored, or another name for a file that is there` | Someone put a link where the skill had a folder, or closed a file, or the source uses a name that this disk takes for another file. The tool does not write there. Remove the link or rename the user's file, then `stage` again |
+| `holds both A and a, which this disk takes for one file` | The source cannot be installed whole on this disk. `hold` the skill, or tell its author |
 | `changed after it was staged` | Someone edited the live skill. `check` and `stage` again |
 | a plugin is `no longer listed` | Its marketplace dropped it. It keeps working; tell the user |
 | `still VERSION although its updater reported success` | Often a second copy of the tool earlier on the PATH: `which -a TOOL` |

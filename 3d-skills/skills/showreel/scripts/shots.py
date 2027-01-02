@@ -129,11 +129,13 @@ def run(plan_path, out, command, jobs=3, only=None, redo=None):
 # ---------- self-test: a stand-in renderer that fails in the ways Blender did ----------
 
 FAKE = r'''
-import sys, os, pathlib
+import sys, os, pathlib, time
 shot, first, last, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), pathlib.Path(sys.argv[4])
 d = out / shot
 d.mkdir(parents=True, exist_ok=True)
-with open(out / "runs.txt", "a") as f: f.write(f"{shot} {os.getpid()}\n")
+# A file for each run: on Windows, programs that add to one file at the same time overwrite each other's lines.
+(out / "runs").mkdir(exist_ok=True)
+(out / "runs" / f"{time.time_ns():020d} {shot} {os.getpid()}").touch()
 fixed = (out / "fixed").exists()
 for k in range(first, last + 1):
     p = d / f"{k:04d}.jpg"
@@ -156,7 +158,7 @@ def self_test():
         (d / "bad.json").write_text(json.dumps({"a": [4, 0]}))
         out = d / "out"
         fake = [sys.executable, str(d / "fake.py"), "{shot}", "{first}", "{last}", "{out}"]
-        runs = lambda: [l.split() for l in (out / "runs.txt").read_text().splitlines()]
+        runs = lambda: [f.name.split()[1] for f in sorted((out / "runs").iterdir())]
 
         def case(name, args, code, words="", never="", command=fake, check=lambda: True):
             p = subprocess.run([sys.executable, str(Path(__file__).resolve()), *args, "--", *command], capture_output=True, text=True)
@@ -170,11 +172,11 @@ def self_test():
         go = [str(d / "plan.json"), str(out)]
         case("a shot that stops with exit 0 is named, with its error", go, 1, "shot crash  UNFINISHED  2 of 5 frames, first missing 7, exit 0: IndexError|UNFINISHED: crash, empty.")
         case("an empty frame does not count", [*go, "--only", "a,b"], 0, "2 already complete, 0 to render|all 2 shots complete")
-        if len({pid for _, pid in runs()}) != 5: fails.append("shots shared a process")
+        if sorted(runs()) != ["a", "b", "crash", "empty", "loud"]: fails.append("shots shared a process")
         if not (out / "loud/0014.jpg").exists(): fails.append("a shot after a failed one did not run")
         before = len(runs())
         (out / "fixed").touch()
-        case("the next run renders only what is missing", go, 0, "3 already complete, 2 to render|all 5 shots complete", check=lambda: sorted(s for s, _ in runs()[before:]) == ["crash", "empty"])
+        case("the next run renders only what is missing", go, 0, "3 already complete, 2 to render|all 5 shots complete", check=lambda: sorted(runs()[before:]) == ["crash", "empty"])
         old = (out / "a/0000.jpg").stat().st_mtime_ns
         keep = (out / "b/0015.jpg").stat().st_mtime_ns
         case("--redo renders a finished shot again, and only that one", [*go, "--redo", "a", "--only", "a"], 0, "1 to render|shot a  done  5 frames", check=lambda: (out / "a/0000.jpg").stat().st_mtime_ns != old and (out / "b/0015.jpg").stat().st_mtime_ns == keep)

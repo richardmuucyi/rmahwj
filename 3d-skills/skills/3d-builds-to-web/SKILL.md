@@ -66,7 +66,7 @@ What an earlier page, an exploded coffee machine, settled:
 
 With the Bash sandbox off:
 
-    <this skill>/scripts/page_shots.sh SITE_DIR OUT_DIR [STOPS]
+    bash <this skill>/scripts/page_shots.sh SITE_DIR OUT_DIR [STOPS]
 
 It opens the page at computer and phone size side by side, scrolls to STOPS even positions (default 8), drags the model, and writes `desk.png` and `phone.png`. It exits 1 on a script error, a failed request or sideways overflow.
 

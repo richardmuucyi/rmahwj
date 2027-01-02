@@ -1,6 +1,6 @@
 {
   "name": "keep-current",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "A skill that shows which of your Claude Code plugins, loose skills and command-line tools are behind, updates the ones you agree to, and keeps your own edits to a skill. It backs up a skill first, and says when one update breaks something else.",
   "author": { "name": "Richard" }
 }

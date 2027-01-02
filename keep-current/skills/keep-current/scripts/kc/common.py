@@ -4,10 +4,14 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
 import time
 from pathlib import Path
+
+
+WINDOWS = os.name == "nt"
 
 
 class Problem(Exception):
@@ -59,6 +63,56 @@ def run(argv, timeout=60, env=None, cwd=None, data=None, binary=False):
     return Result(p.returncode, p.stdout if binary else p.stdout.decode("utf-8", "replace"), err)
 
 
+def is_link(path):
+    """A symbolic link, or a Windows junction: a link to a folder that Path.is_symlink does not call one."""
+    try:
+        s = os.lstat(str(path))
+    except OSError:
+        return False
+    return stat.S_ISLNK(s.st_mode) or WINDOWS and s.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+
+
+def can_run(path):
+    """Whether a file is a program. Windows goes by the ending of its name, and calls every file executable."""
+    if WINDOWS:
+        return Path(path).suffix.lower() in os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD").lower().split(";")
+    return os.access(str(path), os.X_OK)
+
+
+def remove(path):
+    """Delete a folder if it is there. Git marks its files read-only, and Windows keeps those until the mark is off."""
+    def again(delete, p, _):
+        if WINDOWS:
+            with contextlib.suppress(OSError):
+                os.chmod(p, stat.S_IWRITE)
+                delete(p)
+    shutil.rmtree(str(path), onerror=again)
+
+
+def delete(path):
+    """Delete a file. Windows keeps a read-only one until that mark is off; other systems do not ask."""
+    if WINDOWS:
+        os.chmod(str(path), stat.S_IWRITE)
+    os.unlink(str(path))
+
+
+def replace(new, old):
+    """os.replace, which on Windows needs two things more: a read-only file must lose that mark first, and a virus
+    scanner can hold a fresh file for a moment."""
+    marked = WINDOWS and os.path.isfile(str(old)) and not os.access(str(old), os.W_OK)
+    if marked:
+        os.chmod(str(old), stat.S_IWRITE)
+    for wait in (0.05, 0.1, 0.2, 0.4, None):
+        try:
+            return os.replace(str(new), str(old))
+        except PermissionError:
+            if not WINDOWS or wait is None:
+                if marked:
+                    os.chmod(str(old), stat.S_IREAD)
+                raise
+            time.sleep(wait)
+
+
 def write_bytes(path, data, executable=None):
     """Write a file so that a reader sees the old text or the new one, never half of it."""
     path = Path(path)
@@ -71,10 +125,10 @@ def write_bytes(path, data, executable=None):
         if executable is not None:
             mode = mode | 0o111 if executable else mode & ~0o111
         os.chmod(tmp, mode)
-        os.replace(tmp, str(path))
+        replace(tmp, path)
     except BaseException:
         with contextlib.suppress(OSError):
-            os.unlink(tmp)
+            delete(tmp)
         raise
 
 

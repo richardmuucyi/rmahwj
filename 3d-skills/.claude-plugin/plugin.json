@@ -1,6 +1,6 @@
 {
   "name": "3d-skills",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Four skills for 3D and visual work: a realistic Blender still checked before its final render, a Claude 3D Builds model turned into a Three.js web page, intros and short films joined and checked frame by frame, and a blind critic that grades how something looks.",
   "author": {
     "name": "Richard"

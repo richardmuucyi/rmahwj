@@ -14,11 +14,14 @@ set -u
 
 die() { echo "$*" >&2; exit 2; }
 
+# Under Git Bash the browser is a Windows program: it knows C:/x, and would take /c/x for C:\c\x.
+native() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
+
 shots() {
   local site out stops tmp port srv rc=0 a b
   site=$(cd "$1" 2>/dev/null && pwd) || die "no such folder: $1"
   [ -f "$site/index.html" ] || die "no index.html in $site"
-  mkdir -p "$2" && out=$(cd "$2" && pwd) || die "cannot write to $2"
+  mkdir -p "$2" && out=$(cd "$2" && native "$(pwd)") || die "cannot write to $2"
   stops=$3
   [[ "$stops" =~ ^[0-9]+$ ]] && [ "$stops" -ge 2 ] || die "STOPS must be a number, 2 or more"
   command -v playwright-cli >/dev/null || die "playwright-cli is not installed"
@@ -110,8 +113,8 @@ browser_test() {
   mkdir "$t/good" "$t/bad"
   echo '<!DOCTYPE html><link rel="icon" href="data:,"><body style="margin:0"><p id="state">Loading</p><div style="height:3000px">ok</div><script>setTimeout(()=>state.remove(),200)</script>' > "$t/good/index.html"
   echo '<!DOCTYPE html><link rel="icon" href="data:,"><body style="margin:0"><div style="height:3000px;width:3000px">wide</div><script>fetch("missing.json");throw new Error("planted")</script>' > "$t/bad/index.html"
-  "$0" "$t/good" "$t/good-out" 2 > "$t/good.log" 2>&1; good=$?
-  "$0" "$t/bad" "$t/bad-out" 2 > "$t/bad.log" 2>&1; bad=$?
+  bash "$0" "$t/good" "$t/good-out" 2 > "$t/good.log" 2>&1; good=$?
+  bash "$0" "$t/bad" "$t/bad-out" 2 > "$t/bad.log" 2>&1; bad=$?
   if [ $good -eq 0 ] && [ -s "$t/good-out/desk.png" ] && [ -s "$t/good-out/phone.png" ] && [ $bad -eq 1 ] &&
     [ "$(grep -c 'planted.*too wide' "$t/bad.log")" = 2 ] && [ "$(grep -c '404 .*missing.json' "$t/bad.log")" = 2 ]; then
     echo "browser test passed"; rm -rf "$t"; return 0
